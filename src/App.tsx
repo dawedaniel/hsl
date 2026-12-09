@@ -1,0 +1,96 @@
+import { Routes, Route } from 'react-router-dom'
+import Header from './components/Header'
+import Footer from './components/Footer'
+import FloatingWhatsApp from './components/FloatingWhatsApp'
+import ProtectedRoute from './components/ProtectedRoute'
+import RoleRoute from './components/RoleRoute'
+import Home from './pages/Home'
+import Properties from './pages/Properties'
+import PropertyDetail from './pages/PropertyDetail'
+import Favorites from './pages/Favorites'
+import About from './pages/About'
+import Contact from './pages/Contact'
+import Destinations from './pages/Destinations'
+import Services from './pages/Services'
+import Partners from './pages/Partners'
+import Login from './pages/Login'
+import Register from './pages/Register'
+import Dashboard from './pages/Dashboard'
+import HostDashboard from './pages/HostDashboard'
+import PartnerDashboard from './pages/PartnerDashboard'
+import AdminDashboard from './pages/AdminDashboard'
+import BecomeHost from './pages/BecomeHost'
+import PropertyManagement from './pages/PropertyManagement'
+import TravelInsurance from './pages/TravelInsurance'
+import Support from './pages/Support'
+import ForgotPassword from './pages/ForgotPassword'
+import Terms from './pages/Terms'
+import Privacy from './pages/Privacy'
+import NotFound from './pages/NotFound'
+
+function App() {
+  return (
+    <div className="min-h-screen bg-white">
+      <Header />
+      <main>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/properties" element={<Properties />} />
+          <Route path="/property/:id" element={<PropertyDetail />} />
+          <Route path="/favorites" element={<Favorites />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/contact" element={<Contact />} />
+          <Route path="/destinations" element={<Destinations />} />
+          <Route path="/services" element={<Services />} />
+          <Route path="/partners" element={<Partners />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoute>
+                <Dashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/host"
+            element={
+              <RoleRoute roles={['host', 'admin']}>
+                <HostDashboard />
+              </RoleRoute>
+            }
+          />
+          <Route
+            path="/partner"
+            element={
+              <RoleRoute roles={['partner', 'admin']}>
+                <PartnerDashboard />
+              </RoleRoute>
+            }
+          />
+          <Route
+            path="/admin"
+            element={
+              <RoleRoute roles={['admin']}>
+                <AdminDashboard />
+              </RoleRoute>
+            }
+          />
+          <Route path="/become-host" element={<BecomeHost />} />
+          <Route path="/property-management" element={<PropertyManagement />} />
+          <Route path="/travel-insurance" element={<TravelInsurance />} />
+          <Route path="/support" element={<Support />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/terms" element={<Terms />} />
+          <Route path="/privacy" element={<Privacy />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </main>
+      <Footer />
+      <FloatingWhatsApp />
+    </div>
+  )
+}
+
+export default App
