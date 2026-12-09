@@ -1,7 +1,15 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { Home, Calendar, Heart, ArrowRight, Shield, Download, XCircle, CreditCard, X } from 'lucide-react'
+import { Home, Calendar, Heart, ArrowRight, Shield, Download, XCircle, CreditCard, X, Plane, Bell, Headphones, Crown, CalendarClock, Gift } from 'lucide-react'
+import { apiFetch } from '../lib/api'
+import { formatPrice } from '../lib/format'
+import { Loyalty } from '../types'
+import BookingTracker from '../components/dashboard/BookingTracker'
+import ChangeDatesModal from '../components/dashboard/ChangeDatesModal'
+import TravelTrips from '../components/dashboard/TravelTrips'
+import PriceAlerts from '../components/dashboard/PriceAlerts'
+import SupportChat from '../components/SupportChat'
 import { useAuth } from '../context/AuthContext'
 import { useBookings, Booking, PaymentProvider } from '../context/BookingsContext'
 import { useFavorites } from '../context/FavoritesContext'
@@ -64,7 +72,29 @@ const Dashboard = () => {
   const { user } = useAuth()
   const { myBookings, loading: loadingBookings, cancelBooking, payForBooking } = useBookings()
   const { favorites } = useFavorites()
-  const [activeTab, setActiveTab] = useState<'overview' | 'my-bookings'>('overview')
+  type DashboardTab = 'overview' | 'my-bookings' | 'trips' | 'alerts' | 'support'
+  const [searchParams] = useSearchParams()
+  const initialTab = searchParams.get('tab') as DashboardTab | null
+  const [activeTab, setActiveTab] = useState<DashboardTab>(
+    initialTab && ['overview', 'my-bookings', 'trips', 'alerts', 'support'].includes(initialTab) ? initialTab : 'overview'
+  )
+  const [loyalty, setLoyalty] = useState<Loyalty | null>(null)
+  const [changingBooking, setChangingBooking] = useState<Booking | null>(null)
+
+  // Un voyageur ajouté à l'équipe d'un établissement accède aussi à l'extranet.
+  const [hasTeamAccess, setHasTeamAccess] = useState(false)
+  useEffect(() => {
+    if (!user || user.accountType === 'host' || user.accountType === 'admin') return
+    apiFetch('/host/access', { auth: true })
+      .then(() => setHasTeamAccess(true))
+      .catch(() => setHasTeamAccess(false))
+  }, [user])
+
+  useEffect(() => {
+    apiFetch<{ loyalty: Loyalty }>('/loyalty/me', { auth: true })
+      .then((d) => setLoyalty(d.loyalty))
+      .catch(() => setLoyalty(null))
+  }, [])
   const [cancelingId, setCancelingId] = useState<string | null>(null)
   const [cancelError, setCancelError] = useState<string | null>(null)
   const [payingBooking, setPayingBooking] = useState<Booking | null>(null)
@@ -72,7 +102,12 @@ const Dashboard = () => {
   const [paymentError, setPaymentError] = useState<string | null>(null)
 
   const handleCancel = async (bookingId: string) => {
-    if (!window.confirm('Confirmez-vous l\'annulation de cette réservation ?')) return
+    const target = myBookings.find((b) => b.id === bookingId)
+    const warning =
+      target && target.paymentStatus === 'paid' && target.freeCancellation === false
+        ? '\n\nAttention : ce tarif n\'est pas remboursable.'
+        : ''
+    if (!window.confirm(`Confirmez-vous l'annulation de cette réservation ?${warning}`)) return
     setCancelingId(bookingId)
     setCancelError(null)
     const result = await cancelBooking(bookingId)
@@ -159,11 +194,32 @@ const Dashboard = () => {
           </div>
         )}
 
+        {hasTeamAccess && (
+          <Link
+            to="/host"
+            className="flex items-center justify-between p-5 mb-8 bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-200"
+          >
+            <div className="flex items-center space-x-4">
+              <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center">
+                <Home className="w-6 h-6 text-primary" />
+              </div>
+              <div>
+                <h3 className="font-semibold text-gray-900">Extranet établissement (équipe)</h3>
+                <p className="text-sm text-gray-600">Accédez aux établissements que vous gérez pour leur propriétaire</p>
+              </div>
+            </div>
+            <ArrowRight className="w-5 h-5 text-gray-400" />
+          </Link>
+        )}
+
         <div className="mb-8">
-          <nav className="flex space-x-8">
+          <nav className="flex flex-wrap gap-2">
             {[
               { id: 'overview' as const, label: "Vue d'ensemble", icon: Home },
               { id: 'my-bookings' as const, label: 'Mes réservations', icon: Calendar },
+              { id: 'trips' as const, label: 'Mes voyages', icon: Plane },
+              { id: 'alerts' as const, label: 'Alertes de prix', icon: Bell },
+              { id: 'support' as const, label: 'Assistance', icon: Headphones },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -178,6 +234,26 @@ const Dashboard = () => {
             ))}
           </nav>
         </div>
+
+        {activeTab === 'overview' && loyalty && (
+          <Link
+            to="/club"
+            className="flex flex-wrap items-center justify-between gap-4 mb-6 p-6 rounded-2xl shadow-lg bg-gradient-to-r from-primary to-secondary text-white"
+          >
+            <div className="flex items-center gap-4">
+              <Crown className="w-10 h-10" />
+              <div>
+                <p className="text-sm opacity-90">HomeSweet Club</p>
+                <p className="text-2xl font-bold">{loyalty.levelName} · -{loyalty.discountPercent} %</p>
+              </div>
+            </div>
+            <p className="text-sm opacity-90">
+              {loyalty.level >= 2
+                ? 'Niveau maximum atteint'
+                : `${loyalty.completedBookings}/${loyalty.nextLevelAt} réservations vers le niveau 2`}
+            </p>
+          </Link>
+        )}
 
         {activeTab === 'overview' && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
@@ -223,13 +299,22 @@ const Dashboard = () => {
                     <div className="flex items-center justify-between">
                       <div>
                         <h3 className="font-semibold text-gray-900">{booking.propertyTitle}</h3>
+                        {booking.reference && <p className="text-xs text-gray-400 font-mono">Réf. {booking.reference}</p>}
                         <p className="text-sm text-gray-500">
                           Du {new Date(booking.checkIn).toLocaleDateString('fr-FR')} au{' '}
                           {new Date(booking.checkOut).toLocaleDateString('fr-FR')} · {booking.guests} voyageur{booking.guests > 1 ? 's' : ''}
                         </p>
                       </div>
                       <div className="text-right">
-                        <p className="font-bold text-gray-900">{booking.total}€</p>
+                        <p className="font-bold text-gray-900">{formatPrice(booking.total)}</p>
+                        {(booking.discount ?? 0) > 0 && (
+                          <p className="text-xs text-green-700" title={booking.discountDetails ?? ''}>
+                            dont -{formatPrice(booking.discount ?? 0)} de remises
+                          </p>
+                        )}
+                        <p className="text-xs text-gray-500">
+                          {booking.ratePlan === 'non_refundable' ? 'Tarif non remboursable' : booking.freeCancellation ? 'Annulation gratuite' : 'Tarif flexible'}
+                        </p>
                         <div className="flex items-center space-x-2 justify-end mt-1">
                           <span className={`inline-block px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(booking.status)}`}>
                             {getStatusText(booking)}
@@ -242,6 +327,17 @@ const Dashboard = () => {
                           </p>
                         )}
                       </div>
+                    </div>
+                    <div className="mt-3">
+                      <BookingTracker booking={booking} />
+                      {booking.perks && booking.perks.length > 0 && (
+                        <p className="text-xs text-secondary mt-2 flex items-center gap-1">
+                          <Gift className="w-3.5 h-3.5" /> {booking.perks.join(' · ')}
+                        </p>
+                      )}
+                      {booking.modifiedAt && (
+                        <p className="text-xs text-gray-400 mt-1">Dates modifiées le {new Date(booking.modifiedAt).toLocaleDateString('fr-FR')}</p>
+                      )}
                     </div>
                     <div className="flex items-center flex-wrap gap-4 mt-3 pt-3 border-t border-gray-200">
                       <button
@@ -258,6 +354,15 @@ const Dashboard = () => {
                         >
                           <CreditCard className="w-4 h-4" />
                           <span>Payer maintenant</span>
+                        </button>
+                      )}
+                      {isCancellable(booking) && (
+                        <button
+                          onClick={() => setChangingBooking(booking)}
+                          className="inline-flex items-center space-x-1.5 text-sm text-primary font-medium hover:text-primary/80 transition-colors duration-200"
+                        >
+                          <CalendarClock className="w-4 h-4" />
+                          <span>Modifier les dates</span>
                         </button>
                       )}
                       {isCancellable(booking) && (
@@ -283,6 +388,24 @@ const Dashboard = () => {
           </motion.div>
         )}
       </div>
+
+      {activeTab === 'trips' && (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8 -mt-0">
+          <TravelTrips />
+        </div>
+      )}
+      {activeTab === 'alerts' && (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
+          <PriceAlerts />
+        </div>
+      )}
+      {activeTab === 'support' && (
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
+          <SupportChat />
+        </div>
+      )}
+
+      {changingBooking && <ChangeDatesModal booking={changingBooking} onClose={() => setChangingBooking(null)} />}
 
       {payingBooking && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">

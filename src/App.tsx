@@ -4,6 +4,7 @@ import Footer from './components/Footer'
 import FloatingWhatsApp from './components/FloatingWhatsApp'
 import ProtectedRoute from './components/ProtectedRoute'
 import RoleRoute from './components/RoleRoute'
+import HostRoute from './components/HostRoute'
 import Home from './pages/Home'
 import Properties from './pages/Properties'
 import PropertyDetail from './pages/PropertyDetail'
@@ -27,6 +28,11 @@ import ForgotPassword from './pages/ForgotPassword'
 import Terms from './pages/Terms'
 import Privacy from './pages/Privacy'
 import NotFound from './pages/NotFound'
+import TravelPage from './pages/Travel'
+import Club from './pages/Club'
+import Compare from './pages/Compare'
+import HostOnboarding from './pages/HostOnboarding'
+import CompareBar from './components/CompareBar'
 
 function App() {
   return (
@@ -56,9 +62,9 @@ function App() {
           <Route
             path="/host"
             element={
-              <RoleRoute roles={['host', 'admin']}>
+              <HostRoute>
                 <HostDashboard />
-              </RoleRoute>
+              </HostRoute>
             }
           />
           <Route
@@ -77,6 +83,13 @@ function App() {
               </RoleRoute>
             }
           />
+          <Route path="/flights" element={<TravelPage kind="flight" />} />
+          <Route path="/car-rentals" element={<TravelPage kind="car" />} />
+          <Route path="/airport-taxis" element={<TravelPage kind="taxi" />} />
+          <Route path="/attractions" element={<TravelPage kind="attraction" />} />
+          <Route path="/club" element={<Club />} />
+          <Route path="/compare" element={<Compare />} />
+          <Route path="/host/onboarding" element={<HostOnboarding />} />
           <Route path="/become-host" element={<BecomeHost />} />
           <Route path="/property-management" element={<PropertyManagement />} />
           <Route path="/travel-insurance" element={<TravelInsurance />} />
@@ -89,6 +102,7 @@ function App() {
       </main>
       <Footer />
       <FloatingWhatsApp />
+      <CompareBar />
     </div>
   )
 }

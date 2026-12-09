@@ -28,7 +28,7 @@ function toPaymentResponse(row) {
 // le reste de l'application. Pour démontrer la gestion des échecs :
 //   - Mobile Money : un numéro se terminant par "0000" échoue (solde insuffisant simulé).
 //   - Carte : un numéro de carte se terminant par "0000" échoue (carte refusée simulée).
-function simulateProviderCharge({ provider, phone, card }) {
+export function simulateProviderCharge({ provider, phone, card }) {
   if (provider === 'card') {
     const digitsOnly = (card?.number || '').replace(/\s+/g, '')
     if (digitsOnly.endsWith('0000')) {
@@ -45,7 +45,7 @@ function simulateProviderCharge({ provider, phone, card }) {
   return { success: true }
 }
 
-function validateInput({ provider, phone, card }) {
+export function validatePaymentInput({ provider, phone, card }) {
   if (!PROVIDERS.includes(provider)) {
     return 'Moyen de paiement invalide.'
   }
@@ -101,7 +101,7 @@ router.post('/', async (req, res) => {
     })
   }
 
-  const validationError = validateInput({ provider, phone, card })
+  const validationError = validatePaymentInput({ provider, phone, card })
   if (validationError) {
     return res.status(400).json({ error: validationError })
   }
@@ -128,7 +128,11 @@ router.post('/', async (req, res) => {
     ]
   )
 
-  await query('UPDATE bookings SET payment_status = $1, status = $2 WHERE id = $3', [
+  await query(
+    `UPDATE bookings SET payment_status = $1, status = $2,
+       paid_at = CASE WHEN $1 = 'paid' THEN now() ELSE paid_at END,
+       confirmed_at = CASE WHEN $2 = 'confirmed' THEN COALESCE(confirmed_at, now()) ELSE confirmed_at END
+     WHERE id = $3`, [
     outcome.success ? 'paid' : 'failed',
     outcome.success ? 'confirmed' : booking.status,
     bookingId

@@ -1,5 +1,8 @@
 import { Router } from 'express'
 import { query } from '../db.js'
+import { optionalAuth } from '../middleware/auth.js'
+import { resolveCoordinates } from '../geo.js'
+import { currentPromotion, quoteStay } from '../pricing.js'
 
 const router = Router()
 
@@ -56,6 +59,8 @@ async function toSummary(row) {
   const images = await getImages(row.id)
   const amenities = await getAmenities(row.id)
   const { rating, reviewCount } = await getReviewStats(row.id, row.rating, row.review_count)
+  const coords = resolveCoordinates(row)
+  const promo = await currentPromotion(row.id)
   return {
     id: row.id,
     title: row.title,
@@ -70,7 +75,15 @@ async function toSummary(row) {
     rentalType: row.rental_type,
     featured: !!row.featured,
     instantBook: !!row.instant_book,
-    amenities
+    amenities,
+    freeCancellation: !!row.free_cancellation,
+    nonRefundableDiscount: row.non_refundable_discount || 0,
+    loyaltyEligible: !!row.loyalty_eligible,
+    latitude: coords.latitude,
+    longitude: coords.longitude,
+    promotion: promo
+      ? { name: promo.name, discountPercent: promo.discount_percent, startDate: promo.start_date, endDate: promo.end_date, minNights: promo.min_nights }
+      : null
   }
 }
 
@@ -91,7 +104,8 @@ async function toDetail(row) {
         rating: hostRow.rating,
         reviews: hostRow.review_count,
         verified: !!hostRow.is_superhost,
-        joinDate: new Date(hostRow.created_at).getFullYear().toString()
+        joinDate: new Date(hostRow.created_at).getFullYear().toString(),
+        bio: hostRow.bio || ''
       }
     }
   }
@@ -104,12 +118,15 @@ async function toDetail(row) {
     amenitiesDetailed: amenityNames.map((name) => ({ name, icon: amenityIcon(name) })),
     host,
     rules,
-    address: row.location
+    address: row.location,
+    languages: row.languages || [],
+    paymentMethods: row.payment_methods || [],
+    breakfastPerk: !!row.breakfast_perk
   }
 }
 
 router.get('/', async (req, res) => {
-  const { location, type, minPrice, maxPrice, guests, rentalType, bedrooms, amenities, checkIn, checkOut } = req.query
+  const { location, type, minPrice, maxPrice, guests, rentalType, bedrooms, amenities, checkIn, checkOut, freeCancellation, minRating } = req.query
 
   const conditions = []
   const params = []
@@ -141,6 +158,10 @@ router.get('/', async (req, res) => {
   if (rentalType && rentalType !== 'any') {
     params.push(rentalType)
     conditions.push(`(rental_type = $${params.length} OR rental_type = 'both')`)
+  }
+
+  if (freeCancellation === 'true') {
+    conditions.push('free_cancellation = true')
   }
 
   // Filtre par équipements (plus de 100 combinaisons possibles en pratique) :
@@ -185,7 +206,13 @@ router.get('/', async (req, res) => {
 
   const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : ''
   const result = await query(`SELECT * FROM properties ${where} ORDER BY created_at DESC`, params)
-  const summaries = await Promise.all(result.rows.map(toSummary))
+  let summaries = await Promise.all(result.rows.map(toSummary))
+  // La note affichée est calculée à partir des avis : le filtre "note
+  // minimale" s'applique donc après ce calcul.
+  const ratingThreshold = Number(minRating)
+  if (Number.isFinite(ratingThreshold) && ratingThreshold > 0) {
+    summaries = summaries.filter((p) => p.rating >= ratingThreshold)
+  }
   res.json({ properties: summaries })
 })
 
@@ -196,6 +223,24 @@ router.get('/:id', async (req, res) => {
     return res.status(404).json({ error: 'Hébergement introuvable.' })
   }
   res.json({ property: await toDetail(row) })
+})
+
+// Devis détaillé d'un séjour (promotions, plan tarifaire, remise fidélité si
+// l'utilisateur est connecté). Le montant final est recalculé à l'identique
+// lors de la création de la réservation.
+router.post('/:id/quote', optionalAuth, async (req, res) => {
+  const result = await query('SELECT * FROM properties WHERE id = $1', [req.params.id])
+  const row = result.rows[0]
+  if (!row || !row.is_published) {
+    return res.status(404).json({ error: 'Hébergement introuvable.' })
+  }
+  const { checkIn, checkOut, ratePlan } = req.body || {}
+  if (!checkIn || !checkOut) {
+    return res.status(400).json({ error: 'Dates requises.' })
+  }
+  const quote = await quoteStay({ property: row, checkIn, checkOut, ratePlan, userId: req.user?.id })
+  if (quote.error) return res.status(400).json({ error: quote.error })
+  res.json({ quote })
 })
 
 export default router

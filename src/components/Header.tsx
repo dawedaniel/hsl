@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { Menu, X, Heart, User, Home, ChevronDown, LogOut, LayoutDashboard, Shield, Briefcase } from 'lucide-react'
+import { Menu, X, Heart, User, Home, ChevronDown, LogOut, LayoutDashboard, Shield, Briefcase, Plane, CarFront, Car, Ticket, Crown, BedDouble } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useAuth } from '../context/AuthContext'
 import { useFavorites } from '../context/FavoritesContext'
@@ -36,9 +36,21 @@ const Header = () => {
       dropdown: [
         { name: 'Tous nos services', href: '/services' },
         { name: 'Devenir hôte', href: '/become-host' },
+        { name: 'Inscrire mon établissement', href: '/host/onboarding' },
         { name: 'Gestion locative', href: '/property-management' },
         { name: 'Assurance voyage', href: '/travel-insurance' },
         { name: 'Support client', href: '/support' }
+      ]
+    },
+    {
+      name: t('nav.travel'),
+      href: '/flights',
+      dropdown: [
+        { name: 'Vols', href: '/flights' },
+        { name: 'Location de voitures', href: '/car-rentals' },
+        { name: 'Taxis aéroport', href: '/airport-taxis' },
+        { name: 'Attractions et activités', href: '/attractions' },
+        { name: 'HomeSweet Club (fidélité)', href: '/club' },
       ]
     },
     { name: t('nav.destinations'), href: '/destinations' },
@@ -92,8 +104,9 @@ const Header = () => {
             <span className="text-2xl font-bold text-gradient">HomeSweetLoc</span>
           </Link>
 
-          <nav className="hidden md:flex items-center space-x-8">
-            {navigation.map((item) => (
+          <nav className="hidden md:flex items-center space-x-1 lg:space-x-3">
+            {/* Les liens voyage ont leur propre barre d'onglets ci-dessous. */}
+            {navigation.filter((item) => item.href !== '/flights').map((item) => (
               <div key={item.name} className="relative">
                 {item.dropdown ? (
                   <div className="relative">
@@ -284,6 +297,29 @@ const Header = () => {
           >
             {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
+        </div>
+      </div>
+      {/* Barre "voyage tout-en-un" : séjours, vols, voitures, activités, taxis. */}
+      <div className="hidden md:block border-t border-gray-100">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-1 h-10 overflow-x-auto">
+          {[
+            { href: '/properties', label: 'Séjours', icon: BedDouble },
+            { href: '/flights', label: 'Vols', icon: Plane },
+            { href: '/car-rentals', label: 'Voitures', icon: CarFront },
+            { href: '/attractions', label: 'Activités', icon: Ticket },
+            { href: '/airport-taxis', label: 'Taxis aéroport', icon: Car },
+            { href: '/club', label: 'HomeSweet Club', icon: Crown },
+          ].map((tab) => (
+            <Link
+              key={tab.href}
+              to={tab.href}
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm whitespace-nowrap transition-colors ${
+                location.pathname === tab.href ? 'bg-primary/10 text-primary font-medium' : 'text-gray-600 hover:text-primary'
+              }`}
+            >
+              <tab.icon className="w-4 h-4" /> {tab.label}
+            </Link>
+          ))}
         </div>
       </div>
 

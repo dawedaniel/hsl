@@ -3,6 +3,8 @@ import { motion } from 'framer-motion'
 import { Briefcase, Clock, CheckCircle2, XCircle, AlertCircle, Save } from 'lucide-react'
 import { apiFetch, ApiError } from '../lib/api'
 import { PartnerType } from '../context/AuthContext'
+import TravelOffersManager from '../components/TravelOffersManager'
+import SupportChat from '../components/SupportChat'
 
 interface PartnerProfile {
   id: string
@@ -249,6 +251,13 @@ const PartnerDashboard = () => {
             )}
           </button>
         </form>
+      </div>
+
+      {/* Offres voyage (vols, voitures, taxis, activités) : réservé aux
+          partenaires validés ; sinon le serveur renvoie un message explicite. */}
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 mt-10 space-y-8">
+        <TravelOffersManager />
+        <SupportChat title="Contacter l'assistance partenaires" />
       </div>
     </div>
   )

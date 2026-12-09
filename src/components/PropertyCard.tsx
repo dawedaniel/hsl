@@ -1,6 +1,7 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
-import { Heart, MapPin, Star, Users, Wifi, Car, Coffee, Check, MessageCircle, Sparkles } from 'lucide-react'
+import { Heart, MapPin, Star, Users, Wifi, Car, Coffee, Check, MessageCircle, Sparkles, Scale, Tag } from 'lucide-react'
+import { useCompare } from '../context/CompareContext'
 import { motion } from 'framer-motion'
 import { Property } from '../types'
 import { propertyWhatsappLink } from '../lib/whatsapp'
@@ -37,6 +38,8 @@ const PropertyCard: React.FC<PropertyCardProps> = ({
   onToggleFavorite,
   isFavorite = false
 }) => {
+  const { isCompared, toggleCompare, isFull } = useCompare()
+  const compared = isCompared(property.id)
   return (
     <motion.div
       whileHover={{ y: -5 }}
@@ -71,6 +74,12 @@ const PropertyCard: React.FC<PropertyCardProps> = ({
           {property.featured && (
             <div className="bg-secondary text-white px-3 py-1 rounded-full text-xs font-semibold">
               Mis en avant
+            </div>
+          )}
+          {property.promotion && (
+            <div className="flex items-center space-x-1 bg-accent text-white px-3 py-1 rounded-full text-xs font-semibold">
+              <Tag className="w-3.5 h-3.5" />
+              <span>-{property.promotion.discountPercent} % · {property.promotion.name}</span>
             </div>
           )}
         </div>
@@ -113,6 +122,17 @@ const PropertyCard: React.FC<PropertyCardProps> = ({
           )}
         </div>
 
+        {(property.freeCancellation || property.loyaltyEligible) && (
+          <div className="flex flex-wrap gap-2 mb-3">
+            {property.freeCancellation && (
+              <span className="text-xs font-medium text-green-700 bg-green-50 px-2 py-0.5 rounded">Annulation gratuite</span>
+            )}
+            {property.loyaltyEligible && (
+              <span className="text-xs font-medium text-secondary bg-secondary/10 px-2 py-0.5 rounded">HomeSweet Club</span>
+            )}
+          </div>
+        )}
+
         {property.amenities.length > 0 && (
           <div className="flex items-center space-x-3 mb-4">
             {property.amenities.slice(0, 3).map((amenity) => (
@@ -132,6 +152,17 @@ const PropertyCard: React.FC<PropertyCardProps> = ({
           <Link to={`/property/${property.id}`} className="flex-1 text-center btn-primary">
             Voir les détails
           </Link>
+          <button
+            onClick={() => toggleCompare(property)}
+            disabled={!compared && isFull}
+            title={compared ? 'Retirer de la comparaison' : isFull ? 'Comparaison pleine (3 max.)' : 'Comparer'}
+            aria-label="Comparer"
+            className={`p-2.5 rounded-lg border transition-all duration-200 flex-shrink-0 disabled:opacity-40 ${
+              compared ? 'bg-primary text-white border-primary' : 'bg-white text-gray-600 border-gray-200 hover:border-primary'
+            }`}
+          >
+            <Scale className="w-5 h-5" />
+          </button>
           <a
             href={propertyWhatsappLink(property.title, property.location)}
             target="_blank"

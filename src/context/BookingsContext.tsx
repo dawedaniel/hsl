@@ -8,6 +8,16 @@ export type RefundStatus = 'none' | 'requested' | 'refunded'
 
 export interface Booking {
   id: string
+  reference?: string
+  discount?: number
+  discountDetails?: string | null
+  ratePlan?: 'flexible' | 'non_refundable'
+  freeCancellation?: boolean
+  perks?: string[]
+  confirmedAt?: string | null
+  paidAt?: string | null
+  cancelledAt?: string | null
+  modifiedAt?: string | null
   propertyId: string
   propertyTitle: string
   propertyLocation: string
@@ -30,6 +40,13 @@ interface NewBooking {
   checkIn: string
   checkOut: string
   guests: number
+  ratePlan?: 'flexible' | 'non_refundable'
+}
+
+interface ChangeDatesInput {
+  checkIn: string
+  checkOut: string
+  guests?: number
 }
 
 interface PaymentInput {
@@ -56,6 +73,7 @@ interface BookingsContextValue {
   addBooking: (input: NewBooking) => Promise<BookingResult>
   payForBooking: (input: PaymentInput) => Promise<PaymentResult>
   cancelBooking: (bookingId: string) => Promise<BookingResult>
+  changeBookingDates: (bookingId: string, input: ChangeDatesInput) => Promise<BookingResult>
 }
 
 const BookingsContext = createContext<BookingsContextValue | undefined>(undefined)
@@ -105,7 +123,7 @@ export const BookingsProvider = ({ children }: { children: ReactNode }) => {
       setMyBookings((prev) =>
         prev.map((booking) =>
           booking.id === input.bookingId
-            ? { ...booking, status: 'confirmed', paymentStatus: 'paid' }
+            ? { ...booking, status: 'confirmed', paymentStatus: 'paid', paidAt: new Date().toISOString(), confirmedAt: booking.confirmedAt ?? new Date().toISOString() }
             : booking
         )
       )
@@ -132,8 +150,24 @@ export const BookingsProvider = ({ children }: { children: ReactNode }) => {
     }
   }
 
+  // Modification des dates par le voyageur (prix recalculé côté serveur).
+  const changeBookingDates = async (bookingId: string, input: ChangeDatesInput): Promise<BookingResult> => {
+    try {
+      const data = await apiFetch<{ booking: Booking }>(`/bookings/${bookingId}/change-dates`, {
+        method: 'POST',
+        body: input,
+        auth: true,
+      })
+      setMyBookings((prev) => prev.map((b) => (b.id === bookingId ? data.booking : b)))
+      return { success: true, booking: data.booking }
+    } catch (err) {
+      const message = err instanceof ApiError ? err.message : 'Impossible de modifier les dates.'
+      return { success: false, error: message }
+    }
+  }
+
   return (
-    <BookingsContext.Provider value={{ myBookings, loading, addBooking, payForBooking, cancelBooking }}>
+    <BookingsContext.Provider value={{ myBookings, loading, addBooking, payForBooking, cancelBooking, changeBookingDates }}>
       {children}
     </BookingsContext.Provider>
   )

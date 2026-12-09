@@ -16,6 +16,11 @@ import adminRoutes from './routes/admin.js'
 import reviewsRoutes from './routes/reviews.js'
 import partnersRoutes from './routes/partners.js'
 import messagesRoutes from './routes/messages.js'
+import travelRoutes from './routes/travel.js'
+import supportRoutes from './routes/support.js'
+import { channelRouter, icalRouter } from './routes/channel.js'
+import { requireAuth } from './middleware/auth.js'
+import { getLoyalty } from './loyalty.js'
 
 const app = express()
 const PORT = process.env.PORT || 3001
@@ -38,6 +43,13 @@ app.use('/api/partners', partnersRoutes)
 app.use('/api/messages', messagesRoutes)
 app.use('/api/admin', adminRoutes)
 app.use('/api/properties/:propertyId/reviews', reviewsRoutes)
+app.use('/api/travel', travelRoutes)
+app.use('/api/support', supportRoutes)
+app.use('/api/channel', channelRouter)
+app.use('/api/ical', icalRouter)
+app.get('/api/loyalty/me', requireAuth, async (req, res) => {
+  res.json({ loyalty: await getLoyalty(req.user.id) })
+})
 
 app.use((req, res) => {
   res.status(404).json({ error: 'Route introuvable.' })

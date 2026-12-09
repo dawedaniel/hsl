@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
+import SupportChat from '../components/SupportChat'
 import { motion } from 'framer-motion'
 import { LifeBuoy, MessageCircle, Mail, Phone, ChevronDown, Search as SearchIcon, Calendar, CreditCard, XCircle, Home as HomeIcon } from 'lucide-react'
 
@@ -108,6 +110,7 @@ const faqCategories: FaqCategory[] = [
 ]
 
 const Support = () => {
+  const { user } = useAuth()
   const [openItem, setOpenItem] = useState<string | null>(null)
   return (
     <div className="min-h-screen bg-surface py-20">
@@ -119,6 +122,17 @@ const Support = () => {
             Besoin d'aide avec une réservation, une annonce ou votre compte ? Notre équipe est là pour vous.
           </p>
         </motion.div>
+
+        <div className="mb-12 text-left">
+          {user ? (
+            <SupportChat title="Chat avec l'assistance (24h/24)" />
+          ) : (
+            <div className="bg-white rounded-2xl shadow-lg p-6 text-center">
+              <p className="text-gray-700 mb-3">Connectez-vous pour discuter avec un conseiller, 24h/24.</p>
+              <Link to="/login" state={{ from: '/support' }} className="btn-primary">Se connecter</Link>
+            </div>
+          )}
+        </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
           {channels.map((channel, index) => (

@@ -7,6 +7,7 @@ import { AuthProvider } from './context/AuthContext'
 import { FavoritesProvider } from './context/FavoritesContext'
 import { BookingsProvider } from './context/BookingsContext'
 import { LanguageProvider } from './context/LanguageContext'
+import { CompareProvider } from './context/CompareContext'
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
@@ -15,7 +16,9 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
         <AuthProvider>
           <BookingsProvider>
             <FavoritesProvider>
-              <App />
+              <CompareProvider>
+                <App />
+              </CompareProvider>
             </FavoritesProvider>
           </BookingsProvider>
         </AuthProvider>

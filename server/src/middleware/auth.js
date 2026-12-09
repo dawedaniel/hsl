@@ -23,6 +23,23 @@ export async function requireAuth(req, res, next) {
   }
 }
 
+// Comme requireAuth, mais ne bloque pas les visiteurs anonymes : req.user
+// est simplement renseigné si un token valide est fourni (ex. pour appliquer
+// la remise fidélité dans un devis public).
+export async function optionalAuth(req, res, next) {
+  const header = req.headers.authorization || ''
+  const token = header.startsWith('Bearer ') ? header.slice(7) : null
+  if (!token) return next()
+  try {
+    const payload = verifyToken(token)
+    const result = await query('SELECT * FROM users WHERE id = $1', [payload.sub])
+    if (result.rows[0]) req.user = result.rows[0]
+  } catch {
+    // Token invalide : on continue en anonyme.
+  }
+  next()
+}
+
 // À utiliser après requireAuth : vérifie que l'utilisateur a l'un des rôles autorisés.
 export function requireRole(...roles) {
   return (req, res, next) => {

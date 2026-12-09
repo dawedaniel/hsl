@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { Grid, List, SlidersHorizontal } from 'lucide-react'
+import { Grid, List, SlidersHorizontal, Map as MapIcon } from 'lucide-react'
+import PropertyMap from '../components/PropertyMap'
 import PropertyCard from '../components/PropertyCard'
 import SearchBar, { SearchFilters } from '../components/SearchBar'
 import { apiFetch, ApiError } from '../lib/api'
@@ -26,21 +27,30 @@ const defaultFilters: SearchFilters = {
   rentalType: 'any',
   bedrooms: 0,
   amenities: [],
+  freeCancellation: false,
+  minRating: 0,
 }
 
 const Properties = () => {
   const [searchParams] = useSearchParams()
   const { isFavorite, toggleFavorite } = useFavorites()
-  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid')
+  const [viewMode, setViewMode] = useState<'grid' | 'list' | 'map'>('grid')
   const [sortBy, setSortBy] = useState('featured')
 
   const initialType = searchParams.get('type')
   const initialLocation = searchParams.get('location')
   const initialRentalType = searchParams.get('rentalType')
+  const initialGuests = Number(searchParams.get('guests')) || 1
+  const initialMinRating = Number(searchParams.get('minRating')) || 0
   const [filters, setFilters] = useState<SearchFilters>({
     ...defaultFilters,
     propertyType: initialType && typeLabelToValue[initialType] ? initialType : 'all',
     location: initialLocation ?? '',
+    checkIn: searchParams.get('checkIn') ?? '',
+    checkOut: searchParams.get('checkOut') ?? '',
+    guests: initialGuests,
+    freeCancellation: searchParams.get('freeCancellation') === 'true',
+    minRating: initialMinRating,
     rentalType:
       initialRentalType === 'short_term' || initialRentalType === 'long_term'
         ? initialRentalType
@@ -67,6 +77,8 @@ const Properties = () => {
     if (filters.amenities.length > 0) params.set('amenities', filters.amenities.join(','))
     if (filters.checkIn) params.set('checkIn', filters.checkIn)
     if (filters.checkOut) params.set('checkOut', filters.checkOut)
+    if (filters.freeCancellation) params.set('freeCancellation', 'true')
+    if (filters.minRating) params.set('minRating', String(filters.minRating))
 
     setLoading(true)
     setError(null)
@@ -158,6 +170,13 @@ const Properties = () => {
               </span>
             )}
 
+            {filters.freeCancellation && (
+              <span className="inline-flex items-center space-x-2 text-sm text-green-700 bg-green-100 px-3 py-2 rounded-lg">
+                <span>Annulation gratuite</span>
+                <button onClick={() => setFilters({ ...filters, freeCancellation: false })} className="font-semibold">×</button>
+              </span>
+            )}
+
             {filters.rentalType !== 'any' && (
               <span className="inline-flex items-center space-x-2 text-sm text-secondary bg-secondary/10 px-3 py-2 rounded-lg">
                 <SlidersHorizontal className="w-4 h-4" />
@@ -189,6 +208,15 @@ const Properties = () => {
             >
               <List className="w-5 h-5" />
             </button>
+            <button
+              onClick={() => setViewMode('map')}
+              title="Recherche par carte"
+              className={`p-2 rounded-lg transition-colors duration-200 ${
+                viewMode === 'map' ? 'bg-primary text-white' : 'bg-white text-gray-600 hover:bg-gray-50'
+              }`}
+            >
+              <MapIcon className="w-5 h-5" />
+            </button>
           </div>
         </motion.div>
 
@@ -201,6 +229,8 @@ const Properties = () => {
           <div className="flex justify-center py-20">
             <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin" />
           </div>
+        ) : sortedProperties.length > 0 && viewMode === 'map' ? (
+          <PropertyMap properties={sortedProperties} />
         ) : sortedProperties.length > 0 ? (
           <motion.div
             initial={{ opacity: 0 }}

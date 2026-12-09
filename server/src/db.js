@@ -209,7 +209,153 @@ export async function initSchema() {
       body TEXT NOT NULL,
       created_at TIMESTAMPTZ NOT NULL DEFAULT now()
     );
+
+    -- ===================================================================
+    -- Extensions : voyage tout-en-un, fidélité, extranet établissements.
+    -- Toutes les modifications sont additives (IF NOT EXISTS) pour pouvoir
+    -- être appliquées sur une base existante sans perte de données.
+    -- ===================================================================
+
+    -- Conditions et plans tarifaires d'un hébergement.
+    ALTER TABLE properties ADD COLUMN IF NOT EXISTS free_cancellation BOOLEAN NOT NULL DEFAULT TRUE;
+    ALTER TABLE properties ADD COLUMN IF NOT EXISTS non_refundable_discount INTEGER NOT NULL DEFAULT 0;
+    ALTER TABLE properties ADD COLUMN IF NOT EXISTS loyalty_eligible BOOLEAN NOT NULL DEFAULT FALSE;
+    ALTER TABLE properties ADD COLUMN IF NOT EXISTS breakfast_perk BOOLEAN NOT NULL DEFAULT FALSE;
+    ALTER TABLE properties ADD COLUMN IF NOT EXISTS latitude DOUBLE PRECISION;
+    ALTER TABLE properties ADD COLUMN IF NOT EXISTS longitude DOUBLE PRECISION;
+    ALTER TABLE properties ADD COLUMN IF NOT EXISTS languages TEXT[] NOT NULL DEFAULT '{}';
+    ALTER TABLE properties ADD COLUMN IF NOT EXISTS payment_methods TEXT[] NOT NULL DEFAULT '{}';
+    ALTER TABLE properties ADD COLUMN IF NOT EXISTS ical_import_url TEXT;
+    ALTER TABLE properties ADD COLUMN IF NOT EXISTS ical_token TEXT;
+    ALTER TABLE properties ADD COLUMN IF NOT EXISTS ical_last_sync TIMESTAMPTZ;
+
+    -- Origine d'une période bloquée : saisie manuelle ou synchronisation iCal.
+    ALTER TABLE property_blocked_dates ADD COLUMN IF NOT EXISTS source TEXT NOT NULL DEFAULT 'manual';
+
+    -- Profil d'hôte (présentation publique).
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS bio TEXT;
+
+    -- Détail tarifaire, plan choisi et suivi de la réservation.
+    ALTER TABLE bookings ADD COLUMN IF NOT EXISTS rate_plan TEXT NOT NULL DEFAULT 'flexible';
+    ALTER TABLE bookings ADD COLUMN IF NOT EXISTS discount INTEGER NOT NULL DEFAULT 0;
+    ALTER TABLE bookings ADD COLUMN IF NOT EXISTS discount_details TEXT;
+    ALTER TABLE bookings ADD COLUMN IF NOT EXISTS perks TEXT[] NOT NULL DEFAULT '{}';
+    ALTER TABLE bookings ADD COLUMN IF NOT EXISTS reference TEXT;
+    ALTER TABLE bookings ADD COLUMN IF NOT EXISTS confirmed_at TIMESTAMPTZ;
+    ALTER TABLE bookings ADD COLUMN IF NOT EXISTS paid_at TIMESTAMPTZ;
+    ALTER TABLE bookings ADD COLUMN IF NOT EXISTS cancelled_at TIMESTAMPTZ;
+    ALTER TABLE bookings ADD COLUMN IF NOT EXISTS modified_at TIMESTAMPTZ;
+
+    -- Réponse de l'établissement à un avis.
+    ALTER TABLE reviews ADD COLUMN IF NOT EXISTS host_reply TEXT;
+    ALTER TABLE reviews ADD COLUMN IF NOT EXISTS host_reply_at TIMESTAMPTZ;
+
+    -- Promotions / offres / remises définies par l'établissement.
+    CREATE TABLE IF NOT EXISTS promotions (
+      id TEXT PRIMARY KEY,
+      property_id TEXT NOT NULL REFERENCES properties(id) ON DELETE CASCADE,
+      name TEXT NOT NULL,
+      discount_percent INTEGER NOT NULL CHECK (discount_percent BETWEEN 1 AND 90),
+      start_date DATE NOT NULL,
+      end_date DATE NOT NULL CHECK (end_date > start_date),
+      min_nights INTEGER NOT NULL DEFAULT 1,
+      is_active BOOLEAN NOT NULL DEFAULT TRUE,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
+
+    -- Catalogue voyage : vols, locations de voitures, taxis aéroport,
+    -- attractions/activités. Publié par l'admin ou par un partenaire.
+    CREATE TABLE IF NOT EXISTS travel_offers (
+      id TEXT PRIMARY KEY,
+      kind TEXT NOT NULL CHECK (kind IN ('flight', 'car', 'taxi', 'attraction')),
+      provider_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+      title TEXT NOT NULL,
+      company TEXT NOT NULL,
+      city TEXT NOT NULL,
+      destination TEXT,
+      depart_time TEXT,
+      arrive_time TEXT,
+      duration_minutes INTEGER,
+      price INTEGER NOT NULL CHECK (price > 0),
+      capacity INTEGER NOT NULL DEFAULT 1,
+      category TEXT,
+      description TEXT,
+      image TEXT,
+      free_cancellation BOOLEAN NOT NULL DEFAULT TRUE,
+      skip_the_line BOOLEAN NOT NULL DEFAULT FALSE,
+      flexible_dropoff BOOLEAN NOT NULL DEFAULT FALSE,
+      loyalty_eligible BOOLEAN NOT NULL DEFAULT FALSE,
+      rating DOUBLE PRECISION NOT NULL DEFAULT 0,
+      is_active BOOLEAN NOT NULL DEFAULT TRUE,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
+
+    CREATE TABLE IF NOT EXISTS travel_bookings (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      offer_id TEXT NOT NULL REFERENCES travel_offers(id) ON DELETE CASCADE,
+      kind TEXT NOT NULL,
+      start_date DATE NOT NULL,
+      end_date DATE,
+      quantity INTEGER NOT NULL DEFAULT 1,
+      pickup_location TEXT,
+      dropoff_location TEXT,
+      details TEXT,
+      subtotal INTEGER NOT NULL,
+      discount INTEGER NOT NULL DEFAULT 0,
+      total INTEGER NOT NULL,
+      status TEXT NOT NULL DEFAULT 'confirmed' CHECK (status IN ('confirmed', 'cancelled')),
+      payment_status TEXT NOT NULL DEFAULT 'paid' CHECK (payment_status IN ('paid', 'failed')),
+      refund_status TEXT NOT NULL DEFAULT 'none' CHECK (refund_status IN ('none', 'requested', 'refunded')),
+      payment_provider TEXT,
+      reference TEXT NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+      cancelled_at TIMESTAMPTZ
+    );
+
+    -- Alertes de prix sur un trajet aérien.
+    CREATE TABLE IF NOT EXISTS price_alerts (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      origin TEXT NOT NULL,
+      destination TEXT NOT NULL,
+      max_price INTEGER NOT NULL CHECK (max_price > 0),
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
+
+    -- Messagerie avec l'assistance (un fil par utilisateur).
+    CREATE TABLE IF NOT EXISTS support_messages (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      sender_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      body TEXT NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
+
+    -- Équipe d'un établissement : droits d'accès par rôle.
+    CREATE TABLE IF NOT EXISTS host_team_members (
+      id TEXT PRIMARY KEY,
+      owner_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      member_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      permissions TEXT[] NOT NULL DEFAULT '{}',
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+      UNIQUE (owner_id, member_id)
+    );
+
+    -- Clés d'API pour la connexion d'un channel manager.
+    CREATE TABLE IF NOT EXISTS host_api_keys (
+      id TEXT PRIMARY KEY,
+      host_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      label TEXT NOT NULL,
+      prefix TEXT NOT NULL,
+      key_hash TEXT NOT NULL UNIQUE,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+      last_used_at TIMESTAMPTZ
+    );
   `)
+
+  const { seedTravelOffersIfEmpty } = await import('./travelSeed.js')
+  await seedTravelOffersIfEmpty()
 }
 
 export default pool

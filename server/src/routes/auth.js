@@ -219,4 +219,21 @@ router.get('/me', requireAuth, (req, res) => {
   res.json({ user: toPublicUser(req.user) })
 })
 
+// Étape "compte partenaire" de l'inscription d'un établissement : un
+// voyageur déjà inscrit peut activer son compte hôte. Comme à l'inscription
+// directe en tant qu'hôte, le compte reste à valider par un administrateur.
+router.post('/become-host', requireAuth, async (req, res) => {
+  if (req.user.account_type === 'host' || req.user.account_type === 'admin') {
+    return res.json({ user: toPublicUser(req.user) })
+  }
+  if (req.user.account_type !== 'traveler') {
+    return res.status(400).json({ error: 'Ce type de compte ne peut pas devenir hôte.' })
+  }
+  const result = await query(
+    `UPDATE users SET account_type = 'host', is_verified = false WHERE id = $1 RETURNING *`,
+    [req.user.id]
+  )
+  res.json({ user: toPublicUser(result.rows[0]) })
+})
+
 export default router

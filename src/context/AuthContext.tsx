@@ -43,6 +43,8 @@ interface AuthContextValue {
   loginWithFacebook: (accessToken: string) => Promise<AuthResult>
   register: (input: RegisterInput) => Promise<AuthResult>
   logout: () => void
+  // Active le compte hôte d'un voyageur déjà inscrit (inscription d'un établissement).
+  becomeHost: () => Promise<AuthResult>
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined)
@@ -130,6 +132,17 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   }
 
+  const becomeHost = async (): Promise<AuthResult> => {
+    try {
+      const data = await apiFetch<{ user: User }>('/auth/become-host', { method: 'POST', auth: true })
+      setUser(data.user)
+      return { success: true }
+    } catch (err) {
+      const message = err instanceof ApiError ? err.message : "Impossible d'activer le compte hôte."
+      return { success: false, error: message }
+    }
+  }
+
   const logout = () => {
     clearToken()
     setUser(null)
@@ -137,7 +150,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   return (
     <AuthContext.Provider
-      value={{ user, loading, login, loginWithGoogle, loginWithFacebook, register, logout }}
+      value={{ user, loading, login, loginWithGoogle, loginWithFacebook, register, logout, becomeHost }}
     >
       {children}
     </AuthContext.Provider>

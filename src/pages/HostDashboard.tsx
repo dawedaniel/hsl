@@ -1,6 +1,15 @@
 import { useEffect, useState, FormEvent } from 'react'
 import { motion } from 'framer-motion'
-import { Plus, Pencil, Trash2, X, AlertCircle, Home, Wallet, Clock, ShieldCheck, CalendarX, MessageSquare, Send, Zap } from 'lucide-react'
+import { Plus, Pencil, Trash2, X, AlertCircle, Home, Wallet, Clock, ShieldCheck, CalendarX, MessageSquare, Send, Zap, Wand2 } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import HostPromotions from '../components/host/HostPromotions'
+import HostStats from '../components/host/HostStats'
+import HostReviews from '../components/host/HostReviews'
+import HostTeam, { PERMISSION_LABELS } from '../components/host/HostTeam'
+import HostConnectivity from '../components/host/HostConnectivity'
+import BulkEditBar from '../components/host/BulkEditBar'
+import SupportChat from '../components/SupportChat'
+import { PAYMENT_METHOD_LABELS } from '../lib/format'
 import { apiFetch, ApiError } from '../lib/api'
 import { useAuth } from '../context/AuthContext'
 
@@ -23,6 +32,17 @@ interface HostProperty {
   images: string[]
   amenities: string[]
   rules: string[]
+  freeCancellation?: boolean
+  nonRefundableDiscount?: number
+  loyaltyEligible?: boolean
+  breakfastPerk?: boolean
+  latitude?: number | null
+  longitude?: number | null
+  languages?: string[]
+  paymentMethods?: string[]
+  ownerId?: string
+  isOwn?: boolean
+  permissions?: string[]
 }
 
 interface BlockedDate {
@@ -93,6 +113,14 @@ interface PropertyFormState {
   amenities: string
   rules: string
   instantBook: boolean
+  freeCancellation: boolean
+  nonRefundableDiscount: string
+  loyaltyEligible: boolean
+  breakfastPerk: boolean
+  languages: string
+  paymentMethods: string[]
+  latitude: string
+  longitude: string
 }
 
 const emptyForm: PropertyFormState = {
@@ -109,6 +137,14 @@ const emptyForm: PropertyFormState = {
   amenities: '',
   rules: '',
   instantBook: true,
+  freeCancellation: true,
+  nonRefundableDiscount: '0',
+  loyaltyEligible: false,
+  breakfastPerk: false,
+  languages: '',
+  paymentMethods: [],
+  latitude: '',
+  longitude: '',
 }
 
 const toFormState = (property: HostProperty): PropertyFormState => ({
@@ -125,6 +161,14 @@ const toFormState = (property: HostProperty): PropertyFormState => ({
   amenities: property.amenities.join(', '),
   rules: property.rules.join(', '),
   instantBook: property.instantBook,
+  freeCancellation: property.freeCancellation ?? true,
+  nonRefundableDiscount: String(property.nonRefundableDiscount ?? 0),
+  loyaltyEligible: !!property.loyaltyEligible,
+  breakfastPerk: !!property.breakfastPerk,
+  languages: (property.languages ?? []).join(', '),
+  paymentMethods: property.paymentMethods ?? [],
+  latitude: property.latitude != null ? String(property.latitude) : '',
+  longitude: property.longitude != null ? String(property.longitude) : '',
 })
 
 const getStatusColor = (status: string) => {
@@ -151,7 +195,14 @@ const getStatusText = (status: string) => {
 
 const HostDashboard = () => {
   const { user } = useAuth()
-  const [activeTab, setActiveTab] = useState<'properties' | 'bookings' | 'earnings' | 'calendar' | 'messages'>('properties')
+  type HostTab = 'properties' | 'bookings' | 'earnings' | 'calendar' | 'messages' | 'promotions' | 'stats' | 'reviews' | 'team' | 'connectivity' | 'support'
+  const [activeTab, setActiveTab] = useState<HostTab>('properties')
+  // Propriétaire (compte hôte/admin) ou simple membre d'une équipe.
+  const isOwner = user?.accountType === 'host' || user?.accountType === 'admin'
+  const [selectedIds, setSelectedIds] = useState<string[]>([])
+  const toggleSelected = (id: string) =>
+    setSelectedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]))
+  const can = (property: HostProperty, perm: string) => !property.permissions || property.permissions.includes(perm)
 
   const [properties, setProperties] = useState<HostProperty[]>([])
   const [loadingProperties, setLoadingProperties] = useState(true)
@@ -382,6 +433,14 @@ const HostDashboard = () => {
       amenities: form.amenities.split(',').map((s) => s.trim()).filter(Boolean),
       rules: form.rules.split(',').map((s) => s.trim()).filter(Boolean),
       instantBook: form.instantBook,
+      freeCancellation: form.freeCancellation,
+      nonRefundableDiscount: Number(form.nonRefundableDiscount) || 0,
+      loyaltyEligible: form.loyaltyEligible,
+      breakfastPerk: form.breakfastPerk,
+      languages: form.languages.split(',').map((s) => s.trim()).filter(Boolean),
+      paymentMethods: form.paymentMethods,
+      latitude: form.latitude === '' ? null : Number(form.latitude),
+      longitude: form.longitude === '' ? null : Number(form.longitude),
     }
 
     try {
@@ -439,7 +498,7 @@ const HostDashboard = () => {
           </div>
         )}
 
-        <div className="flex space-x-2 mb-8 bg-white rounded-xl p-1.5 shadow-sm w-fit">
+        <div className="flex flex-wrap gap-1 mb-8 bg-white rounded-xl p-1.5 shadow-sm w-fit">
           <button
             onClick={() => setActiveTab('properties')}
             className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-200 ${
@@ -456,6 +515,7 @@ const HostDashboard = () => {
           >
             Réservations reçues
           </button>
+          {isOwner && (
           <button
             onClick={() => setActiveTab('earnings')}
             className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-200 ${
@@ -464,6 +524,7 @@ const HostDashboard = () => {
           >
             Mes revenus
           </button>
+          )}
           <button
             onClick={() => setActiveTab('calendar')}
             className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-200 ${
@@ -480,17 +541,71 @@ const HostDashboard = () => {
           >
             Messages
           </button>
+          {([
+            { id: 'promotions', label: 'Promotions', show: true },
+            { id: 'stats', label: 'Statistiques', show: true },
+            { id: 'reviews', label: 'Avis', show: true },
+            { id: 'connectivity', label: 'Connectivité', show: true },
+            { id: 'team', label: 'Équipe et droits', show: isOwner },
+            { id: 'support', label: 'Assistance', show: true },
+          ] as { id: HostTab; label: string; show: boolean }[])
+            .filter((t) => t.show)
+            .map((t) => (
+              <button
+                key={t.id}
+                onClick={() => setActiveTab(t.id)}
+                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-200 ${
+                  activeTab === t.id ? 'bg-primary text-white' : 'text-gray-600 hover:bg-gray-50'
+                }`}
+              >
+                {t.label}
+              </button>
+            ))}
         </div>
+
+        {!isOwner && (
+          <div className="bg-primary/5 text-gray-700 rounded-xl p-4 mb-8 text-sm">
+            Vous accédez à cet extranet en tant que membre d'équipe : seules les actions correspondant à vos droits sont disponibles.
+          </div>
+        )}
+
+        {activeTab === 'promotions' && <HostPromotions properties={properties} />}
+        {activeTab === 'stats' && <HostStats />}
+        {activeTab === 'reviews' && <HostReviews />}
+        {activeTab === 'team' && isOwner && <HostTeam />}
+        {activeTab === 'connectivity' && <HostConnectivity properties={properties} isOwner={isOwner} />}
+        {activeTab === 'support' && <SupportChat title="Contacter l'assistance partenaires" />}
 
         {activeTab === 'properties' && (
           <div className="bg-white rounded-2xl shadow-lg p-6">
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-xl font-bold text-gray-900">Mes annonces ({properties.length})</h2>
-              <button onClick={openCreateForm} className="btn-primary flex items-center space-x-2">
-                <Plus className="w-4 h-4" />
-                <span>Nouvelle annonce</span>
-              </button>
+              {isOwner && (
+                <div className="flex items-center gap-2">
+                  <Link to="/host/onboarding" className="btn-outline flex items-center space-x-2">
+                    <Wand2 className="w-4 h-4" />
+                    <span>Inscription guidée</span>
+                  </Link>
+                  <button onClick={openCreateForm} className="btn-primary flex items-center space-x-2">
+                    <Plus className="w-4 h-4" />
+                    <span>Nouvelle annonce</span>
+                  </button>
+                </div>
+              )}
             </div>
+
+            {properties.length > 1 && (
+              <label className="inline-flex items-center gap-2 text-sm text-gray-600 mb-3 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={selectedIds.length === properties.length}
+                  onChange={(e) => setSelectedIds(e.target.checked ? properties.map((p) => p.id) : [])}
+                  className="accent-primary"
+                />
+                Tout sélectionner (modification en masse)
+              </label>
+            )}
+            <BulkEditBar selectedIds={selectedIds} onDone={loadProperties} onClear={() => setSelectedIds([])} />
 
             {loadingProperties ? (
               <div className="flex justify-center py-12">
@@ -509,6 +624,13 @@ const HostDashboard = () => {
                     className="flex items-center justify-between p-4 border border-gray-200 rounded-xl"
                   >
                     <div className="flex items-center space-x-4 min-w-0">
+                      <input
+                        type="checkbox"
+                        checked={selectedIds.includes(property.id)}
+                        onChange={() => toggleSelected(property.id)}
+                        aria-label={`Sélectionner ${property.title}`}
+                        className="accent-primary flex-shrink-0"
+                      />
                       <img
                         src={property.images[0] || 'https://images.pexels.com/photos/271618/pexels-photo-271618.jpeg'}
                         alt={property.title}
@@ -533,7 +655,16 @@ const HostDashboard = () => {
                             <span>{property.instantBook ? 'Instantanée' : 'Sur demande'}</span>
                           </span>
                         </div>
-                        <p className="text-sm text-gray-500 truncate">{property.location} · {property.price}€/nuit</p>
+                        <p className="text-sm text-gray-500 truncate">
+                          {property.location} · {property.price}€/nuit
+                          {property.freeCancellation ? ' · Annulation gratuite' : ''}
+                          {property.nonRefundableDiscount ? ` · Non remb. -${property.nonRefundableDiscount} %` : ''}
+                        </p>
+                        {property.isOwn === false && property.permissions && (
+                          <p className="text-xs text-primary truncate">
+                            Accès équipe : {property.permissions.map((p) => PERMISSION_LABELS[p]?.label ?? p).join(', ')}
+                          </p>
+                        )}
                       </div>
                     </div>
                     <div className="flex items-center space-x-2 flex-shrink-0">
@@ -544,18 +675,22 @@ const HostDashboard = () => {
                       >
                         <CalendarX className="w-4 h-4" />
                       </button>
-                      <button
-                        onClick={() => openEditForm(property)}
-                        className="p-2 text-gray-500 hover:text-primary hover:bg-primary/5 rounded-lg transition-colors duration-200"
-                      >
-                        <Pencil className="w-4 h-4" />
-                      </button>
-                      <button
-                        onClick={() => handleDelete(property.id)}
-                        className="p-2 text-gray-500 hover:text-accent hover:bg-accent/5 rounded-lg transition-colors duration-200"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
+                      {can(property, 'property') && (
+                        <button
+                          onClick={() => openEditForm(property)}
+                          className="p-2 text-gray-500 hover:text-primary hover:bg-primary/5 rounded-lg transition-colors duration-200"
+                        >
+                          <Pencil className="w-4 h-4" />
+                        </button>
+                      )}
+                      {property.isOwn !== false && (
+                        <button
+                          onClick={() => handleDelete(property.id)}
+                          className="p-2 text-gray-500 hover:text-accent hover:bg-accent/5 rounded-lg transition-colors duration-200"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      )}
                     </div>
                   </div>
                 ))}
@@ -1074,6 +1209,59 @@ const HostDashboard = () => {
                   </div>
                 </div>
               </label>
+
+              <div className="border-t border-gray-100 pt-4">
+                <h3 className="font-semibold text-gray-900 mb-3">Conditions et plans tarifaires</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <label className="flex items-start gap-3 p-3 bg-gray-50 rounded-xl cursor-pointer">
+                    <input type="checkbox" checked={form.freeCancellation} onChange={(e) => setForm({ ...form, freeCancellation: e.target.checked })} className="mt-1 accent-primary" />
+                    <span className="text-sm"><span className="font-medium text-gray-900 block">Annulation gratuite</span>Jusqu'à 24 h avant l'arrivée (tarif flexible)</span>
+                  </label>
+                  <label className="p-3 bg-gray-50 rounded-xl text-sm">
+                    <span className="font-medium text-gray-900 block mb-1">Tarif non remboursable (remise %)</span>
+                    <input type="number" min={0} max={50} value={form.nonRefundableDiscount} onChange={(e) => setForm({ ...form, nonRefundableDiscount: e.target.value })} className="input" />
+                    <span className="text-xs text-gray-500">0 = plan non proposé</span>
+                  </label>
+                  <label className="flex items-start gap-3 p-3 bg-gray-50 rounded-xl cursor-pointer">
+                    <input type="checkbox" checked={form.loyaltyEligible} onChange={(e) => setForm({ ...form, loyaltyEligible: e.target.checked })} className="mt-1 accent-primary" />
+                    <span className="text-sm"><span className="font-medium text-gray-900 block">Participer au HomeSweet Club</span>10 % de remise (15 % au niveau 2) pour les membres</span>
+                  </label>
+                  <label className="flex items-start gap-3 p-3 bg-gray-50 rounded-xl cursor-pointer">
+                    <input type="checkbox" checked={form.breakfastPerk} onChange={(e) => setForm({ ...form, breakfastPerk: e.target.checked })} className="mt-1 accent-primary" />
+                    <span className="text-sm"><span className="font-medium text-gray-900 block">Petit-déjeuner offert</span>Aux membres HomeSweet Club niveau 2</span>
+                  </label>
+                </div>
+              </div>
+
+              <div className="border-t border-gray-100 pt-4 space-y-3">
+                <h3 className="font-semibold text-gray-900">Paiement, langues et position</h3>
+                <div className="flex flex-wrap gap-2">
+                  {Object.entries(PAYMENT_METHOD_LABELS).map(([value, label]) => (
+                    <label key={value} className={`text-sm px-3 py-1.5 rounded-full border cursor-pointer ${form.paymentMethods.includes(value) ? 'bg-primary text-white border-primary' : 'bg-white text-gray-600 border-gray-200'}`}>
+                      <input
+                        type="checkbox"
+                        className="hidden"
+                        checked={form.paymentMethods.includes(value)}
+                        onChange={() =>
+                          setForm({
+                            ...form,
+                            paymentMethods: form.paymentMethods.includes(value)
+                              ? form.paymentMethods.filter((m) => m !== value)
+                              : [...form.paymentMethods, value],
+                          })
+                        }
+                      />
+                      {label}
+                    </label>
+                  ))}
+                </div>
+                <input value={form.languages} onChange={(e) => setForm({ ...form, languages: e.target.value })} placeholder="Langues parlées (ex. Français, Anglais)" className="input" />
+                <div className="grid grid-cols-2 gap-3">
+                  <input type="number" step="any" value={form.latitude} onChange={(e) => setForm({ ...form, latitude: e.target.value })} placeholder="Latitude (optionnel)" className="input" />
+                  <input type="number" step="any" value={form.longitude} onChange={(e) => setForm({ ...form, longitude: e.target.value })} placeholder="Longitude (optionnel)" className="input" />
+                </div>
+                <p className="text-xs text-gray-500">Sans coordonnées, l'établissement est placé approximativement sur la carte d'après sa ville.</p>
+              </div>
 
               <div className="flex space-x-3 pt-2">
                 <button type="submit" disabled={saving} className="btn-primary flex-1 disabled:opacity-60">

@@ -5,6 +5,11 @@ import { requireAuth } from '../middleware/auth.js'
 
 const router = Router({ mergeParams: true })
 
+const VERIFIED_SQL = `EXISTS (
+  SELECT 1 FROM bookings b WHERE b.user_id = r.user_id AND b.property_id = r.property_id
+    AND b.payment_status = 'paid' AND b.status != 'cancelled'
+) AS verified`
+
 function toReviewResponse(row) {
   return {
     id: row.id,
@@ -12,12 +17,16 @@ function toReviewResponse(row) {
     comment: row.comment,
     createdAt: row.created_at,
     author: `${row.first_name} ${row.last_name.charAt(0)}.`,
+    // Avis vérifié : l'auteur a réellement payé un séjour dans cet hébergement.
+    verified: !!row.verified,
+    hostReply: row.host_reply || null,
+    hostReplyAt: row.host_reply_at || null,
   }
 }
 
 router.get('/', async (req, res) => {
   const result = await query(
-    `SELECT r.*, u.first_name, u.last_name
+    `SELECT r.*, u.first_name, u.last_name, ${VERIFIED_SQL}
      FROM reviews r
      JOIN users u ON u.id = r.user_id
      WHERE r.property_id = $1
@@ -53,7 +62,7 @@ router.post('/', requireAuth, async (req, res) => {
   )
 
   const result = await query(
-    `SELECT r.*, u.first_name, u.last_name
+    `SELECT r.*, u.first_name, u.last_name, ${VERIFIED_SQL}
      FROM reviews r
      JOIN users u ON u.id = r.user_id
      WHERE r.property_id = $1 AND r.user_id = $2`,

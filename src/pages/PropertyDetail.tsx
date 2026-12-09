@@ -16,10 +16,17 @@ import {
   Download,
   Sparkles,
   Zap,
-  Clock
+  Clock,
+  Tag,
+  Languages,
+  CreditCard,
+  Gift,
+  Scale
 } from 'lucide-react'
+import { formatPrice, PAYMENT_METHOD_LABELS } from '../lib/format'
+import { useCompare } from '../context/CompareContext'
 import { apiFetch, ApiError } from '../lib/api'
-import { PropertyDetail as PropertyDetailType } from '../types'
+import { PropertyDetail as PropertyDetailType, StayQuote } from '../types'
 import { useFavorites } from '../context/FavoritesContext'
 import { useAuth } from '../context/AuthContext'
 import { useBookings, Booking, PaymentProvider } from '../context/BookingsContext'
@@ -62,6 +69,32 @@ const PropertyDetail = () => {
   const [pendingBooking, setPendingBooking] = useState<Booking | null>(null)
   const [paymentError, setPaymentError] = useState<string | null>(null)
   const [payingNow, setPayingNow] = useState(false)
+
+  // Plan tarifaire choisi et devis calculé par le serveur (promotions,
+  // tarif non remboursable, remise HomeSweet Club si connecté).
+  const [ratePlan, setRatePlan] = useState<'flexible' | 'non_refundable'>('flexible')
+  const [quote, setQuote] = useState<StayQuote | null>(null)
+  const { isCompared, toggleCompare, isFull } = useCompare()
+
+  useEffect(() => {
+    setQuote(null)
+    if (!id || !checkIn || !checkOut || nightsBetween(checkIn, checkOut) <= 0) return
+    let cancelled = false
+    apiFetch<{ quote: StayQuote }>(`/properties/${id}/quote`, {
+      method: 'POST',
+      body: { checkIn, checkOut, ratePlan },
+      auth: true,
+    })
+      .then((data) => {
+        if (!cancelled) setQuote(data.quote)
+      })
+      .catch(() => {
+        if (!cancelled) setQuote(null)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [id, checkIn, checkOut, ratePlan, user])
 
   useEffect(() => {
     if (!id) return
@@ -117,9 +150,9 @@ const PropertyDetail = () => {
   }
 
   const nights = nightsBetween(checkIn, checkOut)
-  const subtotal = nights * property.price
-  const serviceFee = Math.round(subtotal * 0.1)
-  const total = subtotal + serviceFee
+  const baseSubtotal = quote?.baseSubtotal ?? nights * property.price
+  const serviceFee = quote?.serviceFee ?? Math.round(baseSubtotal * 0.1)
+  const total = quote?.total ?? baseSubtotal + serviceFee
 
   const nextImage = () => {
     setCurrentImageIndex((prev) => (prev === property.images.length - 1 ? 0 : prev + 1))
@@ -173,6 +206,7 @@ const PropertyDetail = () => {
       checkIn,
       checkOut,
       guests,
+      ratePlan,
     })
     setSubmitting(false)
 
@@ -391,6 +425,15 @@ const PropertyDetail = () => {
                     </div>
                   </div>
                 </div>
+                {property.host.bio && (
+                  <p className="mt-4 text-gray-600 leading-relaxed">{property.host.bio}</p>
+                )}
+                {property.languages && property.languages.length > 0 && (
+                  <p className="mt-3 text-sm text-gray-600 flex items-center gap-2">
+                    <Languages className="w-4 h-4 text-primary" />
+                    Langues parlées : {property.languages.join(', ')}
+                  </p>
+                )}
                 <div className="mt-5 pt-5 border-t border-gray-100">
                   <PropertyMessaging propertyId={property.id} />
                 </div>
@@ -412,6 +455,62 @@ const PropertyDetail = () => {
                     </li>
                   ))}
                 </ul>
+              </div>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.52 }}
+              className="mt-8"
+            >
+              <h2 className="text-2xl font-bold text-gray-900 mb-6">Conditions et paiement</h2>
+              <div className="bg-white rounded-2xl p-6 space-y-4">
+                <div className="flex items-start gap-3">
+                  <Shield className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
+                  <p className="text-gray-700">
+                    {property.freeCancellation
+                      ? "Annulation gratuite jusqu'à 24 h avant l'arrivée (tarif flexible), avec remboursement intégral."
+                      : "Cet hébergement ne propose pas l'annulation gratuite : une annulation n'ouvre pas droit à remboursement."}
+                  </p>
+                </div>
+                {(property.nonRefundableDiscount ?? 0) > 0 && (
+                  <div className="flex items-start gap-3">
+                    <Tag className="w-5 h-5 text-secondary flex-shrink-0 mt-0.5" />
+                    <p className="text-gray-700">
+                      Tarif non remboursable disponible : -{property.nonRefundableDiscount} % sur le prix du séjour, sans remboursement en cas d'annulation.
+                    </p>
+                  </div>
+                )}
+                {property.promotion && (
+                  <div className="flex items-start gap-3">
+                    <Gift className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" />
+                    <p className="text-gray-700">
+                      Promotion « {property.promotion.name} » : -{property.promotion.discountPercent} % pour une arrivée entre le{' '}
+                      {new Date(property.promotion.startDate).toLocaleDateString('fr-FR')} et le{' '}
+                      {new Date(property.promotion.endDate).toLocaleDateString('fr-FR')}
+                      {property.promotion.minNights > 1 ? `, à partir de ${property.promotion.minNights} nuits` : ''}.
+                    </p>
+                  </div>
+                )}
+                {property.loyaltyEligible && (
+                  <div className="flex items-start gap-3">
+                    <Sparkles className="w-5 h-5 text-secondary flex-shrink-0 mt-0.5" />
+                    <p className="text-gray-700">
+                      Participe au <Link to="/club" className="text-primary font-medium hover:underline">HomeSweet Club</Link> : 10 à 15 % de remise pour les membres
+                      {property.breakfastPerk ? ', petit-déjeuner offert au niveau 2' : ''}.
+                    </p>
+                  </div>
+                )}
+                <div className="flex items-start gap-3">
+                  <CreditCard className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
+                  <p className="text-gray-700">
+                    Paiement sécurisé en ligne (MTN Mobile Money, Orange Money, carte bancaire)
+                    {property.paymentMethods && property.paymentMethods.length > 0
+                      ? `. Moyens acceptés par l'établissement : ${property.paymentMethods.map((m) => PAYMENT_METHOD_LABELS[m] ?? m).join(', ')}.`
+                      : '.'}
+                  </p>
+                </div>
               </div>
             </motion.div>
 
@@ -527,6 +626,19 @@ const PropertyDetail = () => {
                     </div>
                   </div>
 
+                  {(property.freeCancellation || property.promotion) && (
+                    <div className="flex flex-wrap gap-2 mb-4">
+                      {property.freeCancellation && (
+                        <span className="text-xs font-medium text-green-700 bg-green-50 px-2 py-1 rounded">Annulation gratuite</span>
+                      )}
+                      {property.promotion && (
+                        <span className="text-xs font-medium text-white bg-accent px-2 py-1 rounded">
+                          -{property.promotion.discountPercent} % · {property.promotion.name}
+                        </span>
+                      )}
+                    </div>
+                  )}
+
                   <div className="space-y-4 mb-6">
                     <div className="grid grid-cols-2 gap-4">
                       <div>
@@ -574,22 +686,79 @@ const PropertyDetail = () => {
                     </div>
                   </div>
 
+                  {(property.nonRefundableDiscount ?? 0) > 0 && (
+                    <div className="mb-6">
+                      <label className="block text-sm font-medium text-gray-700 mb-2">Plan tarifaire</label>
+                      <div className="space-y-2">
+                        {([
+                          {
+                            value: 'flexible' as const,
+                            title: 'Flexible',
+                            text: property.freeCancellation ? "Annulation gratuite jusqu'à 24 h avant" : 'Prix standard',
+                          },
+                          {
+                            value: 'non_refundable' as const,
+                            title: `Non remboursable (-${property.nonRefundableDiscount} %)`,
+                            text: 'Moins cher, aucun remboursement en cas d’annulation',
+                          },
+                        ]).map((plan) => (
+                          <label
+                            key={plan.value}
+                            className={`flex items-start gap-3 p-3 rounded-xl border cursor-pointer ${
+                              ratePlan === plan.value ? 'border-primary bg-primary/5' : 'border-gray-200'
+                            }`}
+                          >
+                            <input
+                              type="radio"
+                              name="ratePlan"
+                              checked={ratePlan === plan.value}
+                              onChange={() => setRatePlan(plan.value)}
+                              className="mt-1 accent-primary"
+                            />
+                            <span>
+                              <span className="block font-medium text-gray-900">{plan.title}</span>
+                              <span className="block text-xs text-gray-500">{plan.text}</span>
+                            </span>
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
                   {nights > 0 && (
                     <div className="border-t border-gray-200 pt-4 mb-6">
                       <div className="flex justify-between items-center mb-2">
                         <span className="text-gray-600">
-                          {property.price}€ × {nights} nuit{nights > 1 ? 's' : ''}
+                          {formatPrice(property.price)} × {nights} nuit{nights > 1 ? 's' : ''}
                         </span>
-                        <span className="font-semibold">{subtotal}€</span>
+                        <span className="font-semibold">{formatPrice(baseSubtotal)}</span>
                       </div>
+                      {quote?.discountLines.map((line) => (
+                        <div key={line.label} className="flex justify-between items-center mb-2 text-green-700">
+                          <span>{line.label} (-{line.percent} %)</span>
+                          <span className="font-semibold">-{formatPrice(line.amount)}</span>
+                        </div>
+                      ))}
                       <div className="flex justify-between items-center mb-2">
                         <span className="text-gray-600">Frais de service</span>
-                        <span className="font-semibold">{serviceFee}€</span>
+                        <span className="font-semibold">{formatPrice(serviceFee)}</span>
                       </div>
                       <div className="border-t border-gray-200 pt-2 flex justify-between items-center">
                         <span className="text-lg font-bold">Total</span>
-                        <span className="text-lg font-bold text-primary">{total}€</span>
+                        <span className="text-lg font-bold text-primary">{formatPrice(total)}</span>
                       </div>
+                      {quote && quote.perks.length > 0 && (
+                        <p className="mt-3 text-sm text-secondary flex items-center gap-2">
+                          <Gift className="w-4 h-4" /> Inclus : {quote.perks.join(' · ')}
+                        </p>
+                      )}
+                      {quote && (
+                        <p className={`mt-2 text-xs ${quote.freeCancellation ? 'text-green-700' : 'text-gray-500'}`}>
+                          {quote.freeCancellation
+                            ? "Annulation gratuite jusqu'à 24 h avant l'arrivée."
+                            : 'Non remboursable en cas d’annulation.'}
+                        </p>
+                      )}
                     </div>
                   )}
 
@@ -612,6 +781,15 @@ const PropertyDetail = () => {
                   <p className="text-center text-sm text-gray-500 mt-4">
                     Vous ne serez pas débité pour le moment
                   </p>
+
+                  <button
+                    onClick={() => toggleCompare(property)}
+                    disabled={!isCompared(property.id) && isFull}
+                    className="mt-4 w-full flex items-center justify-center space-x-2 border-2 border-gray-200 rounded-xl py-3 font-semibold text-gray-700 hover:border-primary transition-all duration-200 disabled:opacity-50"
+                  >
+                    <Scale className="w-5 h-5" />
+                    <span>{isCompared(property.id) ? 'Retirer de la comparaison' : 'Ajouter à la comparaison'}</span>
+                  </button>
 
                   <a
                     href={propertyWhatsappLink(property.title, property.location)}

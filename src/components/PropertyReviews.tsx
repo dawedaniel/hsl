@@ -1,6 +1,6 @@
 import { useEffect, useState, FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { Star } from 'lucide-react'
+import { Star, BadgeCheck, Reply } from 'lucide-react'
 import { apiFetch, ApiError } from '../lib/api'
 import { Review } from '../types'
 import { useAuth } from '../context/AuthContext'
@@ -82,7 +82,14 @@ const PropertyReviews = ({ propertyId }: PropertyReviewsProps) => {
           {reviews.map((review) => (
             <div key={review.id} className="bg-white rounded-2xl p-6">
               <div className="flex items-center justify-between mb-2">
-                <span className="font-semibold text-gray-900">{review.author}</span>
+                <span className="font-semibold text-gray-900 flex items-center gap-2">
+                  {review.author}
+                  {review.verified && (
+                    <span className="inline-flex items-center gap-1 text-xs font-medium text-green-700 bg-green-50 px-2 py-0.5 rounded-full">
+                      <BadgeCheck className="w-3.5 h-3.5" /> Séjour vérifié
+                    </span>
+                  )}
+                </span>
                 <div className="flex items-center">
                   {[...Array(5)].map((_, i) => (
                     <Star
@@ -98,6 +105,14 @@ const PropertyReviews = ({ propertyId }: PropertyReviewsProps) => {
               <p className="text-xs text-gray-400 mt-2">
                 {new Date(review.createdAt).toLocaleDateString('fr-FR')}
               </p>
+              {review.hostReply && (
+                <div className="mt-4 ml-4 pl-4 border-l-2 border-primary/30">
+                  <p className="text-sm font-semibold text-gray-900 flex items-center gap-1.5">
+                    <Reply className="w-4 h-4 text-primary" /> Réponse de l'établissement
+                  </p>
+                  <p className="text-sm text-gray-600 mt-1">{review.hostReply}</p>
+                </div>
+              )}
             </div>
           ))}
         </div>

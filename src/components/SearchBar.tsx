@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { Search, MapPin, Calendar, Users, SlidersHorizontal } from 'lucide-react'
 import { motion } from 'framer-motion'
+import { useNavigate } from 'react-router-dom'
 
 export interface SearchFilters {
   location: string
@@ -12,6 +13,8 @@ export interface SearchFilters {
   rentalType: string
   bedrooms: number
   amenities: string[]
+  freeCancellation?: boolean
+  minRating?: number
 }
 
 export const AMENITY_OPTIONS = [
@@ -39,15 +42,32 @@ const defaultFilters: SearchFilters = {
   propertyType: 'all',
   rentalType: 'any',
   bedrooms: 0,
-  amenities: []
+  amenities: [],
+  freeCancellation: false,
+  minRating: 0
 }
 
 const SearchBar: React.FC<SearchBarProps> = ({ onSearch, initialFilters, className = '' }) => {
   const [filters, setFilters] = useState<SearchFilters>(initialFilters ?? defaultFilters)
   const [showAdvanced, setShowAdvanced] = useState(false)
 
+  const navigate = useNavigate()
+
+  // Sans gestionnaire (ex. page d'accueil), la recherche ouvre la liste des
+  // hébergements avec les critères dans l'URL.
   const handleSearch = () => {
-    onSearch?.(filters)
+    if (onSearch) {
+      onSearch(filters)
+      return
+    }
+    const params = new URLSearchParams()
+    if (filters.location.trim()) params.set('location', filters.location.trim())
+    if (filters.checkIn) params.set('checkIn', filters.checkIn)
+    if (filters.checkOut) params.set('checkOut', filters.checkOut)
+    if (filters.guests > 1) params.set('guests', String(filters.guests))
+    if (filters.freeCancellation) params.set('freeCancellation', 'true')
+    if (filters.minRating) params.set('minRating', String(filters.minRating))
+    navigate(`/properties${params.toString() ? `?${params.toString()}` : ''}`)
   }
 
   const toggleAmenity = (amenity: string) => {
@@ -192,6 +212,32 @@ const SearchBar: React.FC<SearchBarProps> = ({ onSearch, initialFilters, classNa
                 <option key={num} value={num}>{num}+ chambre{num > 1 ? 's' : ''}</option>
               ))}
             </select>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Note minimale</label>
+            <select
+              value={filters.minRating ?? 0}
+              onChange={(e) => setFilters({ ...filters, minRating: parseFloat(e.target.value) })}
+              className="input"
+            >
+              <option value={0}>Toutes les notes</option>
+              <option value={3}>3+ ★</option>
+              <option value={4}>4+ ★</option>
+              <option value={4.5}>4,5+ ★</option>
+            </select>
+          </div>
+
+          <div className="md:col-span-3 flex items-end">
+            <label className="inline-flex items-center gap-2 cursor-pointer select-none py-2">
+              <input
+                type="checkbox"
+                checked={!!filters.freeCancellation}
+                onChange={(e) => setFilters({ ...filters, freeCancellation: e.target.checked })}
+                className="w-4 h-4 accent-primary"
+              />
+              <span className="text-sm text-gray-700">Annulation gratuite uniquement</span>
+            </label>
           </div>
 
           <div className="md:col-span-4">

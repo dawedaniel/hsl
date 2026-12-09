@@ -3,6 +3,8 @@ import { motion } from 'framer-motion'
 import { Users, Home, Calendar, TrendingUp, Trash2, Star, ShieldCheck, Clock, MessageSquare, Wallet, Settings as SettingsIcon, Briefcase, XCircle } from 'lucide-react'
 import { apiFetch, ApiError } from '../lib/api'
 import { AccountType, PartnerType } from '../context/AuthContext'
+import AdminSupportInbox from '../components/admin/AdminSupportInbox'
+import TravelOffersManager from '../components/TravelOffersManager'
 
 interface Stats {
   userCount: number
@@ -90,7 +92,7 @@ const partnerTypeLabels: Record<PartnerType, string> = {
   autre: 'Autre',
 }
 
-type Tab = 'overview' | 'users' | 'properties' | 'bookings' | 'reviews' | 'payouts' | 'partners' | 'settings'
+type Tab = 'overview' | 'users' | 'properties' | 'bookings' | 'reviews' | 'payouts' | 'partners' | 'settings' | 'support' | 'travel'
 
 const AdminDashboard = () => {
   const [activeTab, setActiveTab] = useState<Tab>('overview')
@@ -280,6 +282,8 @@ const AdminDashboard = () => {
     { id: 'reviews', label: 'Avis' },
     { id: 'payouts', label: 'Versements' },
     { id: 'partners', label: 'Partenaires' },
+    { id: 'travel', label: 'Offres voyage' },
+    { id: 'support', label: 'Assistance' },
     { id: 'settings', label: 'Paramètres' },
   ]
 
@@ -727,6 +731,9 @@ const AdminDashboard = () => {
             )}
           </div>
         )}
+
+        {activeTab === 'support' && <AdminSupportInbox />}
+        {activeTab === 'travel' && <TravelOffersManager />}
 
         {activeTab === 'settings' && (
           <div className="bg-white rounded-2xl shadow-lg p-6 max-w-lg">
