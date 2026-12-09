@@ -95,16 +95,16 @@ const Header = () => {
           </div>
         </div>
       </div>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
-          <Link to="/" className="flex items-center space-x-2" onClick={closeDropdown}>
+          <Link to="/" className="flex shrink-0 items-center space-x-2" onClick={closeDropdown}>
             <div className="w-10 h-10 bg-gradient-to-br from-primary to-secondary rounded-xl flex items-center justify-center">
               <Home className="w-6 h-6 text-white" />
             </div>
             <span className="text-2xl font-bold text-gradient">HomeSweetLoc</span>
           </Link>
 
-          <nav className="hidden md:flex items-center space-x-1 lg:space-x-3">
+          <nav className="hidden 2xl:flex items-center space-x-0 whitespace-nowrap">
             {/* Les liens voyage ont leur propre barre d'onglets ci-dessous. */}
             {navigation.filter((item) => item.href !== '/flights').map((item) => (
               <div key={item.name} className="relative">
@@ -112,7 +112,7 @@ const Header = () => {
                   <div className="relative">
                     <button
                       onClick={() => handleDropdownToggle(item.name)}
-                      className={`relative px-3 py-2 text-sm font-medium transition-colors duration-200 flex items-center space-x-1 ${
+                      className={`relative px-1 py-2 text-sm font-medium transition-colors duration-200 flex items-center space-x-1 whitespace-nowrap ${
                         isActive(item.href) || activeDropdown === item.name
                           ? 'text-primary'
                           : 'text-gray-600 hover:text-primary'
@@ -153,7 +153,7 @@ const Header = () => {
                   <Link
                     to={item.href}
                     onClick={closeDropdown}
-                    className={`relative px-3 py-2 text-sm font-medium transition-colors duration-200 ${
+                    className={`relative px-1 py-2 text-sm font-medium transition-colors duration-200 whitespace-nowrap ${
                       isActive(item.href) ? 'text-primary' : 'text-gray-600 hover:text-primary'
                     }`}
                   >
@@ -172,19 +172,21 @@ const Header = () => {
             ))}
           </nav>
 
-          <div className="hidden md:flex items-center space-x-4">
-            <Link
-              to="/become-host"
-              className="px-4 py-2 text-sm font-semibold text-primary border-2 border-primary rounded-lg hover:bg-primary hover:text-white transition-colors duration-200 whitespace-nowrap"
-            >
-              {t('nav.listProperty')}
-            </Link>
-            <Link
-              to="/properties"
-              className="btn-primary whitespace-nowrap"
-            >
-              {t('nav.bookNow')}
-            </Link>
+          <div className="hidden 2xl:flex items-center space-x-0">
+            <div className="flex items-center gap-2">
+              <Link
+                to="/become-host"
+                className="px-2 py-2 text-sm font-semibold text-primary border-2 border-primary rounded-lg hover:bg-primary hover:text-white transition-colors duration-200 whitespace-nowrap"
+              >
+                {t('nav.listProperty')}
+              </Link>
+              <Link
+                to="/properties"
+                className="btn-primary whitespace-nowrap px-3"
+              >
+                {t('nav.bookNow')}
+              </Link>
+            </div>
             <Link
               to="/favorites"
               className="p-2 text-gray-600 hover:text-accent transition-colors duration-200 relative"
@@ -202,7 +204,7 @@ const Header = () => {
               <div className="relative">
                 <button
                   onClick={() => handleDropdownToggle('user')}
-                  className="flex items-center space-x-2 px-4 py-2 text-gray-700 hover:text-primary transition-colors duration-200"
+                  className="flex items-center space-x-2 px-2 py-2 text-gray-700 hover:text-primary transition-colors duration-200 whitespace-nowrap"
                 >
                   <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
                     <span className="text-sm font-semibold text-primary">
@@ -279,12 +281,12 @@ const Header = () => {
               <>
                 <Link
                   to="/login"
-                  className="flex items-center space-x-2 px-4 py-2 text-gray-600 hover:text-primary transition-colors duration-200"
+                  className="flex items-center space-x-2 px-2 py-2 text-gray-600 hover:text-primary transition-colors duration-200"
                 >
                   <User className="w-5 h-5" />
                   <span>{t('nav.login')}</span>
                 </Link>
-                <Link to="/register" className="btn-primary">
+                <Link to="/register" className="btn-primary px-4">
                   {t('nav.register')}
                 </Link>
               </>
@@ -293,7 +295,7 @@ const Header = () => {
 
           <button
             onClick={() => setIsMenuOpen(!isMenuOpen)}
-            className="md:hidden p-2 text-gray-600 hover:text-primary transition-colors duration-200"
+            className="2xl:hidden p-2 text-gray-600 hover:text-primary transition-colors duration-200"
           >
             {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
@@ -329,7 +331,7 @@ const Header = () => {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            className="md:hidden bg-white border-t border-gray-100"
+            className="2xl:hidden bg-white border-t border-gray-100"
           >
             <div className="px-4 py-4 space-y-2">
               {navigation.map((item) => (
