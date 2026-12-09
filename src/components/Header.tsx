@@ -301,7 +301,7 @@ const Header = () => {
       </div>
       {/* Barre "voyage tout-en-un" : séjours, vols, voitures, activités, taxis. */}
       <div className="hidden md:block border-t border-gray-100">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-1 h-10 overflow-x-auto">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-center gap-1 h-10 overflow-x-auto">
           {[
             { href: '/properties', label: 'Séjours', icon: BedDouble },
             { href: '/flights', label: 'Vols', icon: Plane },
