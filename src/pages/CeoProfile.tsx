@@ -120,7 +120,7 @@ const CeoProfile = () => {
           </p>
         </div>
 
-        <div className="relative mx-auto w-full max-w-xl">
+        <div className="relative mx-auto w-full max-w-sm lg:max-w-md">
           <div className="absolute -inset-4 rounded-[2rem] bg-gradient-to-br from-primary/20 to-secondary/20 blur-2xl" />
           <img
             src="/images/ceo-jospeine-dagueba.jpg"
