@@ -37,9 +37,11 @@ const CeoProfile = () => (
         <div className="relative mx-auto w-full max-w-xl">
           <div className="absolute -inset-4 rounded-[2rem] bg-gradient-to-br from-primary/20 to-secondary/20 blur-2xl" />
           <img
-            src="/images/team-jospeine-dagueba.jpg"
+            src="/images/ceo-jospeine-dagueba.jpg"
             alt="Jospeine Dagueba, CEO de HomeSweetLoc"
-            className="relative aspect-[4/5] w-full rounded-3xl border-4 border-white object-cover shadow-2xl"
+            width={1200}
+            height={1600}
+            className="relative aspect-[3/4] w-full rounded-3xl border-4 border-white object-cover shadow-2xl"
           />
           <div className="absolute bottom-5 left-5 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-gray-800 shadow-lg">
             <span className="h-2.5 w-2.5 rounded-full bg-primary" />
