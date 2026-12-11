@@ -28,6 +28,8 @@ import ForgotPassword from './pages/ForgotPassword'
 import Terms from './pages/Terms'
 import Privacy from './pages/Privacy'
 import NotFound from './pages/NotFound'
+import InfoPage from './pages/InfoPage'
+import { infoPages } from './pages/info/infoPages'
 import TravelPage from './pages/Travel'
 import Club from './pages/Club'
 import Compare from './pages/Compare'
@@ -97,6 +99,9 @@ function App() {
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/terms" element={<Terms />} />
           <Route path="/privacy" element={<Privacy />} />
+          {infoPages.map((page) => (
+            <Route key={page.path} path={page.path} element={<InfoPage page={page} />} />
+          ))}
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>

@@ -103,9 +103,7 @@ const Register = () => {
           >
             <div className="mb-8">
               <Link to="/" className="inline-flex items-center space-x-2 mb-6">
-                <div className="w-12 h-12 bg-gradient-to-br from-primary to-secondary rounded-xl flex items-center justify-center">
-                  <Home className="w-7 h-7 text-white" />
-                </div>
+                <img src="/images/logo.png" alt="HomeSweetLoc" className="w-12 h-12 object-contain" />
                 <span className="text-2xl font-bold text-gradient">HomeSweetLoc</span>
               </Link>
               <h1 className="text-4xl font-bold text-gray-900 mb-4">Rejoignez notre communauté</h1>
@@ -139,9 +137,7 @@ const Register = () => {
           >
             <div className="lg:hidden text-center mb-8">
               <Link to="/" className="inline-flex items-center space-x-2 mb-6">
-                <div className="w-12 h-12 bg-gradient-to-br from-primary to-secondary rounded-xl flex items-center justify-center">
-                  <Home className="w-7 h-7 text-white" />
-                </div>
+                <img src="/images/logo.png" alt="HomeSweetLoc" className="w-12 h-12 object-contain" />
                 <span className="text-2xl font-bold text-gradient">HomeSweetLoc</span>
               </Link>
               <h2 className="text-3xl font-bold text-gray-900 mb-2">Créer un compte</h2>

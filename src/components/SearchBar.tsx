@@ -85,13 +85,13 @@ const SearchBar: React.FC<SearchBarProps> = ({ onSearch, initialFilters, classNa
         <div className="relative">
           <label className="block text-sm font-medium text-gray-700 mb-2">Destination</label>
           <div className="relative">
-            <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+            <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5 pointer-events-none" />
             <input
               type="text"
               placeholder="Où souhaitez-vous aller ?"
               value={filters.location}
               onChange={(e) => setFilters({ ...filters, location: e.target.value })}
-              className="input pl-10"
+              className="input !pl-12"
             />
           </div>
         </div>
@@ -99,12 +99,12 @@ const SearchBar: React.FC<SearchBarProps> = ({ onSearch, initialFilters, classNa
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-2">Arrivée</label>
           <div className="relative">
-            <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+            <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5 pointer-events-none" />
             <input
               type="date"
               value={filters.checkIn}
               onChange={(e) => setFilters({ ...filters, checkIn: e.target.value })}
-              className="input pl-10"
+              className="input !pl-12"
             />
           </div>
         </div>
@@ -112,12 +112,12 @@ const SearchBar: React.FC<SearchBarProps> = ({ onSearch, initialFilters, classNa
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-2">Départ</label>
           <div className="relative">
-            <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+            <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5 pointer-events-none" />
             <input
               type="date"
               value={filters.checkOut}
               onChange={(e) => setFilters({ ...filters, checkOut: e.target.value })}
-              className="input pl-10"
+              className="input !pl-12"
             />
           </div>
         </div>
@@ -125,11 +125,11 @@ const SearchBar: React.FC<SearchBarProps> = ({ onSearch, initialFilters, classNa
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-2">Voyageurs</label>
           <div className="relative">
-            <Users className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+            <Users className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5 pointer-events-none" />
             <select
               value={filters.guests}
               onChange={(e) => setFilters({ ...filters, guests: parseInt(e.target.value) })}
-              className="input pl-10"
+              className="input !pl-12"
             >
               {[1, 2, 3, 4, 5, 6, 7, 8].map(num => (
                 <option key={num} value={num}>{num} {num === 1 ? 'personne' : 'personnes'}</option>

@@ -86,17 +86,28 @@ const Home = () => {
 
   return (
     <div className="min-h-screen">
-      <section className="relative hero-pattern py-20 lg:py-32">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="relative overflow-hidden py-20 lg:py-32">
+        <div
+          className="absolute inset-0 bg-cover bg-center scale-105 blur-[2px]"
+          style={{ backgroundImage: "url('/images/hero-villa.jpg')" }}
+          aria-hidden="true"
+        />
+        <div className="absolute inset-0 bg-black/40" aria-hidden="true" />
+        <div
+          className="absolute inset-0"
+          style={{ background: 'radial-gradient(ellipse at 50% 35%, rgba(0,0,0,0.45) 0%, transparent 65%)' }}
+          aria-hidden="true"
+        />
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             <motion.h1
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6 }}
-              className="text-4xl md:text-6xl font-bold text-gray-900 mb-6"
+              className="text-4xl md:text-6xl font-bold text-white mb-6 [text-shadow:0_2px_12px_rgba(0,0,0,0.6)]"
             >
               {t('home.heroTitlePrefix')}{' '}
-              <span className="text-gradient">{t('home.heroTitleHighlight')}</span>
+              <span className="text-gradient [text-shadow:none] drop-shadow-[0_2px_6px_rgba(0,0,0,0.5)]">{t('home.heroTitleHighlight')}</span>
               <br />
               {t('home.heroTitleSuffix')}
             </motion.h1>
@@ -104,7 +115,7 @@ const Home = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.2 }}
-              className="text-xl text-gray-600 max-w-3xl mx-auto mb-8"
+              className="text-xl text-white max-w-3xl mx-auto mb-8 [text-shadow:0_1px_8px_rgba(0,0,0,0.7)]"
             >
               {t('home.heroSubtitle')}
             </motion.p>
@@ -114,11 +125,11 @@ const Home = () => {
               transition={{ duration: 0.6, delay: 0.4 }}
               className="flex flex-col sm:flex-row items-center justify-center space-y-4 sm:space-y-0 sm:space-x-4"
             >
-              <Link to="/properties" className="btn-primary text-lg px-8 py-4">
-                <Search className="w-5 h-5 mr-2" />
+              <Link to="/properties" className="btn-primary inline-flex items-center justify-center gap-2 whitespace-nowrap text-base sm:text-lg px-6 sm:px-8 py-4">
+                <Search className="w-5 h-5 shrink-0" />
                 {t('home.exploreCta')}
               </Link>
-              <Link to="/about" className="btn-outline text-lg px-8 py-4">
+              <Link to="/about" className="btn-outline inline-flex items-center justify-center whitespace-nowrap text-base sm:text-lg px-6 sm:px-8 py-4 bg-white/10 backdrop-blur-sm !text-white !border-white hover:!bg-white hover:!text-gray-900">
                 {t('home.learnMoreCta')}
               </Link>
             </motion.div>
@@ -132,6 +143,7 @@ const Home = () => {
             <SearchBar className="max-w-5xl mx-auto" />
           </motion.div>
         </div>
+
       </section>
 
       <section className="py-20">

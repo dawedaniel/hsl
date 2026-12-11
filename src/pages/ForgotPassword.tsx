@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { Mail, Home, ArrowLeft, CheckCircle } from 'lucide-react'
+import { Mail, ArrowLeft, CheckCircle } from 'lucide-react'
 
 const ForgotPassword = () => {
   const [email, setEmail] = useState('')
@@ -22,9 +22,7 @@ const ForgotPassword = () => {
         >
           <div className="text-center mb-8">
             <Link to="/" className="inline-flex items-center space-x-2 mb-6">
-              <div className="w-12 h-12 bg-gradient-to-br from-primary to-secondary rounded-xl flex items-center justify-center">
-                <Home className="w-7 h-7 text-white" />
-              </div>
+              <img src="/images/logo.png" alt="HomeSweetLoc" className="w-12 h-12 object-contain" />
               <span className="text-2xl font-bold text-gradient">HomeSweetLoc</span>
             </Link>
             <h2 className="text-3xl font-bold text-gray-900 mb-2">Mot de passe oublié</h2>

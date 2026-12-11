@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { useAuth } from '../context/AuthContext'
 import { useFavorites } from '../context/FavoritesContext'
 import { useLanguage } from '../context/LanguageContext'
+import LanguageSwitcher from './LanguageSwitcher'
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
@@ -13,7 +14,7 @@ const Header = () => {
   const navigate = useNavigate()
   const { user, logout } = useAuth()
   const { favorites } = useFavorites()
-  const { language, setLanguage, t } = useLanguage()
+  const { t } = useLanguage()
 
   const navigation = [
     { name: t('nav.home'), href: '/', icon: Home },
@@ -72,35 +73,10 @@ const Header = () => {
 
   return (
     <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-gray-100">
-      <div className="hidden md:block bg-primary text-white text-xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-1.5 flex items-center justify-between">
-          <span className="font-semibold tracking-wide">{t('topbar.tagline')}</span>
-          <div className="flex items-center space-x-4">
-            <span className="italic opacity-90">{t('topbar.slogan')}</span>
-            <div className="flex items-center space-x-1 border-l border-white/30 pl-4">
-              <button
-                onClick={() => setLanguage('fr')}
-                className={`font-semibold ${language === 'fr' ? 'text-white' : 'text-white/60 hover:text-white'}`}
-              >
-                FR
-              </button>
-              <span className="text-white/40">|</span>
-              <button
-                onClick={() => setLanguage('en')}
-                className={`font-semibold ${language === 'en' ? 'text-white' : 'text-white/60 hover:text-white'}`}
-              >
-                EN
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
       <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           <Link to="/" className="flex shrink-0 items-center space-x-2" onClick={closeDropdown}>
-            <div className="w-10 h-10 bg-gradient-to-br from-primary to-secondary rounded-xl flex items-center justify-center">
-              <Home className="w-6 h-6 text-white" />
-            </div>
+            <img src="/images/logo.png" alt="HomeSweetLoc" className="w-10 h-10 object-contain" />
             <span className="text-2xl font-bold text-gradient">HomeSweetLoc</span>
           </Link>
 
@@ -293,12 +269,15 @@ const Header = () => {
             )}
           </div>
 
-          <button
-            onClick={() => setIsMenuOpen(!isMenuOpen)}
-            className="2xl:hidden p-2 text-gray-600 hover:text-primary transition-colors duration-200"
-          >
-            {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-          </button>
+          <div className="flex items-center gap-1 2xl:ml-2">
+            <LanguageSwitcher />
+            <button
+              onClick={() => setIsMenuOpen(!isMenuOpen)}
+              className="2xl:hidden p-2 text-gray-600 hover:text-primary transition-colors duration-200"
+            >
+              {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            </button>
+          </div>
         </div>
       </div>
       {/* Barre "voyage tout-en-un" : séjours, vols, voitures, activités, taxis. */}

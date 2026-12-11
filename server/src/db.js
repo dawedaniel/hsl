@@ -323,6 +323,20 @@ export async function initSchema() {
       created_at TIMESTAMPTZ NOT NULL DEFAULT now()
     );
 
+    -- Billets d'avion réservés en temps réel via Duffel.
+    CREATE TABLE IF NOT EXISTS flight_orders (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      duffel_order_id TEXT NOT NULL UNIQUE,
+      booking_reference TEXT,
+      offer_id TEXT NOT NULL,
+      amount TEXT NOT NULL,
+      currency TEXT NOT NULL,
+      payment_provider TEXT NOT NULL,
+      itinerary JSONB,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
+
     -- Messagerie avec l'assistance (un fil par utilisateur).
     CREATE TABLE IF NOT EXISTS support_messages (
       id TEXT PRIMARY KEY,

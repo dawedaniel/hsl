@@ -8,6 +8,10 @@ import { FavoritesProvider } from './context/FavoritesContext'
 import { BookingsProvider } from './context/BookingsContext'
 import { LanguageProvider } from './context/LanguageContext'
 import { CompareProvider } from './context/CompareContext'
+import { initSiteTranslation, patchDomForTranslation } from './lib/siteTranslate'
+
+patchDomForTranslation()
+initSiteTranslation()
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

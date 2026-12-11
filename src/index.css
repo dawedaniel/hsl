@@ -73,3 +73,22 @@ body {
     radial-gradient(circle at 25% 25%, rgba(58, 187, 189, 0.1) 0%, transparent 50%),
     radial-gradient(circle at 75% 75%, rgba(242, 121, 45, 0.1) 0%, transparent 50%);
 }
+/* Traduction automatique (lib/siteTranslate.ts) : on masque la barre et les
+   info-bulles de Google pour ne garder que notre propre sélecteur de langue. */
+iframe.skiptranslate,
+.goog-te-banner-frame,
+#goog-gt-tt,
+.goog-te-balloon-frame,
+.goog-te-spinner-pos,
+.VIpgJd-ZVi9od-ORHb-OEVmcd,
+.VIpgJd-ZVi9od-aZ2wEe-wOHMyf,
+.VIpgJd-yAWNEb-L7lbkb {
+  display: none !important;
+}
+body {
+  top: 0 !important;
+}
+.goog-text-highlight {
+  background: none !important;
+  box-shadow: none !important;
+}

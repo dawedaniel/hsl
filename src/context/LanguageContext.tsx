@@ -14,8 +14,9 @@ const LanguageContext = createContext<LanguageContextValue | undefined>(undefine
 
 function getInitialLanguage(): Language {
   if (typeof window === 'undefined') return 'fr'
-  const stored = window.localStorage.getItem(STORAGE_KEY)
-  return stored === 'en' ? 'en' : 'fr'
+  // Le site reste rédigé en français : les autres langues sont produites par
+  // la traduction automatique (voir lib/siteTranslate.ts).
+  return 'fr'
 }
 
 export const LanguageProvider = ({ children }: { children: ReactNode }) => {
