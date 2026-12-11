@@ -5,6 +5,7 @@ import { apiFetch, ApiError } from '../lib/api'
 import { AccountType, PartnerType } from '../context/AuthContext'
 import AdminSupportInbox from '../components/admin/AdminSupportInbox'
 import TravelOffersManager from '../components/TravelOffersManager'
+import AdminNewsletter from '../components/admin/AdminNewsletter'
 
 interface Stats {
   userCount: number
@@ -92,7 +93,7 @@ const partnerTypeLabels: Record<PartnerType, string> = {
   autre: 'Autre',
 }
 
-type Tab = 'overview' | 'users' | 'properties' | 'bookings' | 'reviews' | 'payouts' | 'partners' | 'settings' | 'support' | 'travel'
+type Tab = 'overview' | 'users' | 'properties' | 'bookings' | 'reviews' | 'payouts' | 'partners' | 'settings' | 'support' | 'travel' | 'newsletter'
 
 const AdminDashboard = () => {
   const [activeTab, setActiveTab] = useState<Tab>('overview')
@@ -284,6 +285,7 @@ const AdminDashboard = () => {
     { id: 'partners', label: 'Partenaires' },
     { id: 'travel', label: 'Offres voyage' },
     { id: 'support', label: 'Assistance' },
+    { id: 'newsletter', label: 'Newsletter' },
     { id: 'settings', label: 'Paramètres' },
   ]
 
@@ -734,6 +736,7 @@ const AdminDashboard = () => {
 
         {activeTab === 'support' && <AdminSupportInbox />}
         {activeTab === 'travel' && <TravelOffersManager />}
+        {activeTab === 'newsletter' && <AdminNewsletter />}
 
         {activeTab === 'settings' && (
           <div className="bg-white rounded-2xl shadow-lg p-6 max-w-lg">

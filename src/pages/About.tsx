@@ -37,12 +37,12 @@ const About = () => {
     }
   ]
 
-  const team = [
+  // image facultative : sans photo, la carte affiche les initiales.
+  const team: { name: string; role: string; image?: string; description: string }[] = [
     {
-      name: 'Sophie Martin',
-      role: 'Fondatrice & CEO',
-      image: 'https://images.pexels.com/photos/774909/pexels-photo-774909.jpeg?auto=compress&cs=tinysrgb&w=300',
-      description: 'Passionnée de voyage et d\'entrepreneuriat, Sophie a créé HomeSweetLoc pour révolutionner l\'expérience de location d\'hébergements.'
+      name: 'Dawe Daniel',
+      role: 'Président Directeur Général',
+      description: 'Fondateur et propriétaire de HomeSweetLoc, il dirige la plateforme et sa stratégie, de l\'hébergement au voyage en passant par la gestion locative.'
     },
     {
       name: 'Thomas Dubois',
@@ -155,9 +155,9 @@ const About = () => {
                   des hébergements de qualité qui correspondent vraiment à nos attentes et notre budget.
                 </p>
                 <p>
-                  Notre fondatrice, Sophie Martin, a eu l'idée de créer une plateforme différente 
-                  après une série de déceptions lors de ses voyages en famille. Elle voulait un service 
-                  où la transparence, la qualité et la confiance seraient au cœur de l'expérience.
+                  HomeSweetLoc a été fondé par Dawe Daniel, son Président Directeur Général, avec une
+                  ambition : offrir un service où la transparence, la qualité et la confiance sont au
+                  cœur de chaque séjour.
                 </p>
                 <p>
                   Aujourd'hui, nous sommes fiers d'avoir créé une communauté de voyageurs et 
@@ -308,11 +308,20 @@ const About = () => {
                 viewport={{ once: true }}
                 className="card p-8 text-center hover:shadow-2xl transition-all duration-300"
               >
-                <img
-                  src={member.image}
-                  alt={member.name}
-                  className="w-24 h-24 rounded-full object-cover mx-auto mb-6"
-                />
+                {member.image ? (
+                  <img
+                    src={member.image}
+                    alt={member.name}
+                    className="w-24 h-24 rounded-full object-cover mx-auto mb-6"
+                  />
+                ) : (
+                  <div
+                    aria-hidden="true"
+                    className="w-24 h-24 rounded-full bg-primary/10 text-primary text-3xl font-bold flex items-center justify-center mx-auto mb-6"
+                  >
+                    {member.name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase()}
+                  </div>
+                )}
                 <h3 className="text-xl font-bold text-gray-900 mb-2">{member.name}</h3>
                 <p className="text-primary font-semibold mb-4">{member.role}</p>
                 <p className="text-gray-600 leading-relaxed">{member.description}</p>

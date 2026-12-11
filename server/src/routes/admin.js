@@ -41,6 +41,37 @@ router.get('/stats', async (req, res) => {
   })
 })
 
+// Inscrits à la newsletter (actifs uniquement), du plus récent au plus ancien.
+// unsubscribeUrl : le lien personnel à mettre dans chaque email envoyé.
+router.get('/newsletter', async (req, res) => {
+  const siteUrl = (process.env.CLIENT_ORIGIN || 'http://localhost:5173').replace(/\/$/, '')
+  const [active, unsubscribed] = await Promise.all([
+    query(
+      `SELECT id, email, language, created_at, unsubscribe_token FROM newsletter_subscribers
+       WHERE unsubscribed_at IS NULL ORDER BY created_at DESC`
+    ),
+    query('SELECT COUNT(*)::int AS count FROM newsletter_subscribers WHERE unsubscribed_at IS NOT NULL')
+  ])
+  res.json({
+    count: active.rows.length,
+    unsubscribedCount: unsubscribed.rows[0].count,
+    subscribers: active.rows.map((r) => ({
+      id: r.id,
+      email: r.email,
+      language: r.language,
+      createdAt: r.created_at,
+      unsubscribeUrl: `${siteUrl}/newsletter/unsubscribe?token=${r.unsubscribe_token}`
+    }))
+  })
+})
+
+// Suppression définitive d'un inscrit (ex. demande d'effacement de ses données).
+router.delete('/newsletter/:id', async (req, res) => {
+  const result = await query('DELETE FROM newsletter_subscribers WHERE id = $1 RETURNING id', [req.params.id])
+  if (!result.rows[0]) return res.status(404).json({ error: 'Inscrit introuvable.' })
+  res.status(204).end()
+})
+
 router.get('/users', async (req, res) => {
   const result = await query('SELECT * FROM users ORDER BY created_at DESC')
   res.json({ users: result.rows.map(toPublicUser) })

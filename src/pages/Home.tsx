@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { motion } from 'framer-motion'
+import { motion, AnimatePresence } from 'framer-motion'
 import {
   Search,
   Shield,
@@ -26,9 +26,35 @@ import { Property } from '../types'
 import { useFavorites } from '../context/FavoritesContext'
 import { useLanguage } from '../context/LanguageContext'
 
+const HERO_SUBTITLE_KEYS = [
+  'home.heroSubtitle',
+  'home.heroSubtitle2',
+  'home.heroSubtitle3',
+  'home.heroSubtitle4',
+  'home.heroSubtitle5',
+  'home.heroSubtitle6',
+  'home.heroSubtitle7',
+  'home.heroSubtitle8',
+  'home.heroSubtitle9',
+  'home.heroSubtitle10',
+]
+
 const Home = () => {
   const { isFavorite, toggleFavorite } = useFavorites()
   const { t } = useLanguage()
+  const [subtitleIndex, setSubtitleIndex] = useState(0)
+
+  // Change le sous-titre du hero toutes les 5 s, au hasard, sans répéter le précédent.
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setSubtitleIndex((prev) => {
+        const next = Math.floor(Math.random() * (HERO_SUBTITLE_KEYS.length - 1))
+        return next >= prev ? next + 1 : next
+      })
+    }, 5000)
+    return () => window.clearInterval(id)
+  }, [])
+
   const [featuredProperties, setFeaturedProperties] = useState<Property[]>([])
   const [loadingProperties, setLoadingProperties] = useState(true)
 
@@ -111,14 +137,32 @@ const Home = () => {
               <br />
               {t('home.heroTitleSuffix')}
             </motion.h1>
-            <motion.p
+            <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.2 }}
-              className="text-xl text-white max-w-3xl mx-auto mb-8 [text-shadow:0_1px_8px_rgba(0,0,0,0.7)]"
+              className="grid text-xl text-white max-w-3xl mx-auto mb-8 [text-shadow:0_1px_8px_rgba(0,0,0,0.7)]"
             >
-              {t('home.heroSubtitle')}
-            </motion.p>
+              {/* Copies invisibles empilées : la hauteur suit le texte le plus long, la mise en page ne saute pas. */}
+              {HERO_SUBTITLE_KEYS.map((key) => (
+                <p key={key} aria-hidden="true" className="invisible col-start-1 row-start-1">
+                  {t(key)}
+                </p>
+              ))}
+              <AnimatePresence mode="wait">
+                <motion.p
+                  key={subtitleIndex}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.4 }}
+                  aria-live="polite"
+                  className="col-start-1 row-start-1 self-center"
+                >
+                  {t(HERO_SUBTITLE_KEYS[subtitleIndex])}
+                </motion.p>
+              </AnimatePresence>
+            </motion.div>
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}

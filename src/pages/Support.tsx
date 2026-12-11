@@ -7,8 +7,17 @@ import { LifeBuoy, MessageCircle, Mail, Phone, ChevronDown, Search as SearchIcon
 
 const channels = [
   { icon: MessageCircle, title: 'Chat en direct', description: 'Disponible 24h/7j depuis votre espace personnel.' },
-  { icon: Mail, title: 'Email', description: 'contact@homesweetloc.fr — réponse sous 24h.' },
-  { icon: Phone, title: 'Téléphone', description: '+237 655 60 60 73 — du lundi au vendredi, 9h-18h.' }
+  { icon: Mail, title: 'Email', description: 'Réponse sous 24h.', links: [{ label: 'contact@homesweetloc.com', href: 'mailto:contact@homesweetloc.com' }] },
+  {
+    icon: Phone,
+    title: 'Téléphone',
+    description: 'Du lundi au vendredi, 9h-18h.',
+    links: [
+      { label: '+237 655 60 60 73', href: 'tel:+237655606073' },
+      { label: '+237 620 803 752', href: 'tel:+237620803752' },
+      { label: '+237 679 275 907', href: 'tel:+237679275907' },
+    ],
+  }
 ]
 
 interface FaqItem {
@@ -148,7 +157,13 @@ const Support = () => {
                 <channel.icon className="w-6 h-6 text-primary" />
               </div>
               <h3 className="font-bold text-gray-900 mb-2">{channel.title}</h3>
-              <p className="text-gray-600 text-sm">{channel.description}</p>
+              {'links' in channel &&
+                channel.links?.map((l) => (
+                  <a key={l.href} href={l.href} className="block text-sm text-primary font-medium hover:underline">
+                    {l.label}
+                  </a>
+                ))}
+              <p className={`text-gray-600 text-sm${'links' in channel ? ' mt-1' : ''}`}>{channel.description}</p>
             </motion.div>
           ))}
         </div>

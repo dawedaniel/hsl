@@ -23,29 +23,32 @@ const Contact = () => {
   })
   const [isSubmitted, setIsSubmitted] = useState(false)
 
-  const contactInfo = [
+  // Lien tel: à partir d'un numéro affiché ("+237 620 803 752" -> "tel:+237620803752").
+  const tel = (num: string) => ({ label: num, href: `tel:${num.replace(/\s/g, '')}` })
+
+  const contactInfo: { icon: typeof Mail; title: string; values: { label: string; href?: string }[]; description: string }[] = [
     {
       icon: Mail,
       title: 'Email',
-      value: 'contact@homesweetloc.fr',
+      values: [{ label: 'contact@homesweetloc.com', href: 'mailto:contact@homesweetloc.com' }],
       description: 'Nous répondons sous 24h'
     },
     {
       icon: Phone,
       title: 'Téléphone',
-      value: '+237 655 60 60 73',
+      values: [tel('+237 655 60 60 73'), tel('+237 620 803 752'), tel('+237 679 275 907')],
       description: 'Lun-Ven 9h-18h'
     },
     {
       icon: MapPin,
       title: 'Adresse',
-      value: '123 Avenue des Champs-Élysées',
-      description: '75008 Paris, France'
+      values: [{ label: 'Douala' }],
+      description: 'Cameroun'
     },
     {
       icon: Clock,
       title: 'Horaires',
-      value: 'Lun-Ven 9h-18h',
+      values: [{ label: 'Lun-Ven 9h-18h' }],
       description: 'Support 24h/7j en ligne'
     }
   ]
@@ -251,7 +254,15 @@ const Contact = () => {
                     </div>
                     <div>
                       <h3 className="font-semibold text-gray-900">{info.title}</h3>
-                      <p className="text-primary font-medium">{info.value}</p>
+                      {info.values.map((v) =>
+                        v.href ? (
+                          <a key={v.label} href={v.href} className="block text-primary font-medium hover:underline">
+                            {v.label}
+                          </a>
+                        ) : (
+                          <p key={v.label} className="text-primary font-medium">{v.label}</p>
+                        )
+                      )}
                       <p className="text-sm text-gray-600">{info.description}</p>
                     </div>
                   </div>

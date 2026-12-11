@@ -19,6 +19,7 @@ import messagesRoutes from './routes/messages.js'
 import travelRoutes from './routes/travel.js'
 import flightsRoutes from './routes/flights.js'
 import supportRoutes from './routes/support.js'
+import newsletterRoutes from './routes/newsletter.js'
 import { channelRouter, icalRouter } from './routes/channel.js'
 import { requireAuth } from './middleware/auth.js'
 import { getLoyalty } from './loyalty.js'
@@ -47,6 +48,7 @@ app.use('/api/properties/:propertyId/reviews', reviewsRoutes)
 app.use('/api/travel', travelRoutes)
 app.use('/api/flights', flightsRoutes)
 app.use('/api/support', supportRoutes)
+app.use('/api/newsletter', newsletterRoutes)
 app.use('/api/channel', channelRouter)
 app.use('/api/ical', icalRouter)
 app.get('/api/loyalty/me', requireAuth, async (req, res) => {

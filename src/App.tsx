@@ -27,6 +27,7 @@ import Support from './pages/Support'
 import ForgotPassword from './pages/ForgotPassword'
 import Terms from './pages/Terms'
 import Privacy from './pages/Privacy'
+import NewsletterUnsubscribe from './pages/NewsletterUnsubscribe'
 import NotFound from './pages/NotFound'
 import InfoPage from './pages/InfoPage'
 import { infoPages } from './pages/info/infoPages'
@@ -35,10 +36,12 @@ import Club from './pages/Club'
 import Compare from './pages/Compare'
 import HostOnboarding from './pages/HostOnboarding'
 import CompareBar from './components/CompareBar'
+import ScrollToTop from './components/ScrollToTop'
 
 function App() {
   return (
     <div className="min-h-screen bg-white">
+      <ScrollToTop />
       <Header />
       <main>
         <Routes>
@@ -99,6 +102,7 @@ function App() {
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/terms" element={<Terms />} />
           <Route path="/privacy" element={<Privacy />} />
+          <Route path="/newsletter/unsubscribe" element={<NewsletterUnsubscribe />} />
           {infoPages.map((page) => (
             <Route key={page.path} path={page.path} element={<InfoPage page={page} />} />
           ))}

@@ -366,6 +366,20 @@ export async function initSchema() {
       created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
       last_used_at TIMESTAMPTZ
     );
+
+    -- Inscriptions à la newsletter (formulaire du pied de page).
+    CREATE TABLE IF NOT EXISTS newsletter_subscribers (
+      id TEXT PRIMARY KEY,
+      email TEXT NOT NULL UNIQUE,
+      language TEXT NOT NULL DEFAULT 'fr',
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+      unsubscribed_at TIMESTAMPTZ
+    );
+    -- Jeton secret du lien de désinscription (un par inscrit).
+    ALTER TABLE newsletter_subscribers ADD COLUMN IF NOT EXISTS unsubscribe_token TEXT UNIQUE;
+    UPDATE newsletter_subscribers
+      SET unsubscribe_token = replace(gen_random_uuid()::text, '-', '') || replace(gen_random_uuid()::text, '-', '')
+      WHERE unsubscribe_token IS NULL;
   `)
 
   const { seedTravelOffersIfEmpty } = await import('./travelSeed.js')
