@@ -10,6 +10,7 @@ import Properties from './pages/Properties'
 import PropertyDetail from './pages/PropertyDetail'
 import Favorites from './pages/Favorites'
 import About from './pages/About'
+import CeoProfile from './pages/CeoProfile'
 import Contact from './pages/Contact'
 import Destinations from './pages/Destinations'
 import Services from './pages/Services'
@@ -50,6 +51,7 @@ function App() {
           <Route path="/property/:id" element={<PropertyDetail />} />
           <Route path="/favorites" element={<Favorites />} />
           <Route path="/about" element={<About />} />
+          <Route path="/about/ceo" element={<CeoProfile />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/destinations" element={<Destinations />} />
           <Route path="/services" element={<Services />} />

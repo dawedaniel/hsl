@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion'
+import { Link } from 'react-router-dom'
 import {
   Heart,
   Shield,
@@ -8,7 +9,8 @@ import {
   Award,
   Globe,
   Eye,
-  HeartHandshake
+  HeartHandshake,
+  ArrowRight
 } from 'lucide-react'
 
 const About = () => {
@@ -38,7 +40,7 @@ const About = () => {
   ]
 
   // image facultative : sans photo, la carte affiche les initiales.
-  const team: { name: string; role: string; image?: string; description: string }[] = [
+  const team: { name: string; role: string; image?: string; description: string; profileUrl?: string }[] = [
     {
       name: 'Dawe Daniel',
       role: 'President & Chief Executive Officer',
@@ -48,6 +50,7 @@ const About = () => {
       name: 'Jospeine Dagueba',
       role: 'CEO',
       image: '/images/team-jospeine-dagueba.jpg',
+      profileUrl: '/about/ceo',
       description: 'Elle assure la direction générale de HomeSweetLoc et veille à la qualité du service offert à nos voyageurs et à nos hôtes.'
     },
     {
@@ -299,34 +302,55 @@ const About = () => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {team.map((member, index) => (
-              <motion.div
-                key={member.name}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-                viewport={{ once: true }}
-                className="card p-8 text-center hover:shadow-2xl transition-all duration-300"
-              >
-                {member.image ? (
-                  <img
-                    src={member.image}
-                    alt={member.name}
-                    className="w-36 h-36 rounded-full object-cover mx-auto mb-6 ring-4 ring-primary/10"
-                  />
-                ) : (
-                  <div
-                    aria-hidden="true"
-                    className="w-36 h-36 rounded-full bg-primary/10 text-primary text-4xl font-bold flex items-center justify-center mx-auto mb-6"
-                  >
-                    {member.name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase()}
-                  </div>
-                )}
-                <h3 className="text-xl font-bold text-gray-900 mb-2">{member.name}</h3>
-                <p className="text-primary font-semibold mb-4">{member.role}</p>
-                <p className="text-gray-600 leading-relaxed">{member.description}</p>
-              </motion.div>
-            ))}
+            {team.map((member, index) => {
+              const card = (
+                <motion.div
+                  key={member.name}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5, delay: index * 0.1 }}
+                  viewport={{ once: true }}
+                  className={`card p-8 text-center hover:shadow-2xl transition-all duration-300 ${
+                    member.profileUrl ? 'group hover:-translate-y-1' : ''
+                  }`}
+                >
+                  {member.image ? (
+                    <img
+                      src={member.image}
+                      alt={member.name}
+                      className="w-36 h-36 rounded-full object-cover mx-auto mb-6 ring-4 ring-primary/10"
+                    />
+                  ) : (
+                    <div
+                      aria-hidden="true"
+                      className="w-36 h-36 rounded-full bg-primary/10 text-primary text-4xl font-bold flex items-center justify-center mx-auto mb-6"
+                    >
+                      {member.name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase()}
+                    </div>
+                  )}
+                  <h3 className="text-xl font-bold text-gray-900 mb-2">{member.name}</h3>
+                  <p className="text-primary font-semibold mb-4">{member.role}</p>
+                  <p className="text-gray-600 leading-relaxed">{member.description}</p>
+                  {member.profileUrl && (
+                    <span className="mt-6 inline-flex items-center gap-2 font-semibold text-primary">
+                      Découvrir son profil
+                      <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                    </span>
+                  )}
+                </motion.div>
+              )
+
+              return member.profileUrl ? (
+                <Link
+                  key={member.name}
+                  to={member.profileUrl}
+                  aria-label={`Découvrir le profil de ${member.name}`}
+                  className="block h-full rounded-2xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/40"
+                >
+                  {card}
+                </Link>
+              ) : card
+            })}
           </div>
         </div>
       </section>
