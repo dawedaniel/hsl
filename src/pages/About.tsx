@@ -45,10 +45,9 @@ const About = () => {
       description: 'Fondateur et propriétaire de HomeSweetLoc, il dirige la plateforme et sa stratégie, de l\'hébergement au voyage en passant par la gestion locative.'
     },
     {
-      name: 'Thomas Dubois',
-      role: 'CTO',
-      image: 'https://images.pexels.com/photos/1222271/pexels-photo-1222271.jpeg?auto=compress&cs=tinysrgb&w=300',
-      description: 'Expert en technologie avec plus de 10 ans d\'expérience, Thomas dirige le développement de notre plateforme innovante.'
+      name: 'Jospeine Dagueba',
+      role: 'CEO',
+      description: 'Elle assure la direction générale de HomeSweetLoc et veille à la qualité du service offert à nos voyageurs et à nos hôtes.'
     },
     {
       name: 'Marie Leroy',
