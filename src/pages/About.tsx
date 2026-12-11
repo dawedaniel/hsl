@@ -41,7 +41,7 @@ const About = () => {
   const team: { name: string; role: string; image?: string; description: string }[] = [
     {
       name: 'Dawe Daniel',
-      role: 'Président Directeur Général',
+      role: 'President & Chief Executive Officer',
       description: 'Fondateur et propriétaire de HomeSweetLoc, il dirige la plateforme et sa stratégie, de l\'hébergement au voyage en passant par la gestion locative.'
     },
     {
@@ -155,7 +155,7 @@ const About = () => {
                   des hébergements de qualité qui correspondent vraiment à nos attentes et notre budget.
                 </p>
                 <p>
-                  HomeSweetLoc a été fondé par Dawe Daniel, son Président Directeur Général, avec une
+                  HomeSweetLoc a été fondé par Dawe Daniel, son President & Chief Executive Officer, avec une
                   ambition : offrir un service où la transparence, la qualité et la confiance sont au
                   cœur de chaque séjour.
                 </p>
