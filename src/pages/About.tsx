@@ -47,6 +47,7 @@ const About = () => {
     {
       name: 'Jospeine Dagueba',
       role: 'CEO',
+      image: '/images/team-jospeine-dagueba.jpg',
       description: 'Elle assure la direction générale de HomeSweetLoc et veille à la qualité du service offert à nos voyageurs et à nos hôtes.'
     },
     {
