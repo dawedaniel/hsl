@@ -312,12 +312,12 @@ const About = () => {
                   <img
                     src={member.image}
                     alt={member.name}
-                    className="w-24 h-24 rounded-full object-cover mx-auto mb-6"
+                    className="w-36 h-36 rounded-full object-cover mx-auto mb-6 ring-4 ring-primary/10"
                   />
                 ) : (
                   <div
                     aria-hidden="true"
-                    className="w-24 h-24 rounded-full bg-primary/10 text-primary text-3xl font-bold flex items-center justify-center mx-auto mb-6"
+                    className="w-36 h-36 rounded-full bg-primary/10 text-primary text-4xl font-bold flex items-center justify-center mx-auto mb-6"
                   >
                     {member.name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase()}
                   </div>
