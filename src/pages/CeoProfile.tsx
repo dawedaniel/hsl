@@ -113,7 +113,7 @@ const CeoProfile = () => {
             Jospeine Dagueba
           </h1>
           <p className="mb-7 text-lg font-medium text-gray-600 sm:text-xl">
-            Directrice générale de HomeSweetLoc
+            CEO de HomeSweetLoc
           </p>
           <p className="max-w-xl border-l-4 border-primary pl-5 text-lg leading-relaxed text-gray-700">
             Elle assure la direction générale de HomeSweetLoc et veille à la qualité du service offert à nos voyageurs et à nos hôtes.
