@@ -94,7 +94,7 @@ const Register = () => {
 
   return (
     <div className="min-h-screen bg-surface py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-4xl mx-auto">
+      <div className="max-w-5xl mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           <motion.div
             initial={{ opacity: 0, x: -20 }}
@@ -159,7 +159,7 @@ const Register = () => {
             <div className="mb-6">
               <label className="block text-sm font-medium text-gray-700 mb-3">Type de compte</label>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <label className={`relative flex items-center p-4 border-2 rounded-xl cursor-pointer transition-all duration-200 ${
+                <label className={`relative flex items-center p-4 lg:flex-col lg:justify-center lg:p-3 border-2 rounded-xl cursor-pointer transition-all duration-200 ${
                   formData.accountType === 'traveler' ? 'border-primary bg-primary/5' : 'border-gray-200  hover:border-gray-300'
                 }`}>
                   <input
@@ -170,16 +170,16 @@ const Register = () => {
                     onChange={handleInputChange}
                     className="sr-only"
                   />
-                  <div className="flex items-center space-x-3">
+                  <div className="flex items-center space-x-3 lg:flex-col lg:space-x-0 lg:space-y-2 lg:text-center">
                     <User className="w-6 h-6 text-primary" />
                     <div>
                       <div className="font-semibold text-gray-900">Voyageur</div>
-                      <div className="text-sm text-gray-600">Je cherche un hébergement</div>
+                      <div className="text-sm text-gray-600 lg:hidden">Je cherche un hébergement</div>
                     </div>
                   </div>
                 </label>
 
-                <label className={`relative flex items-center p-4 border-2 rounded-xl cursor-pointer transition-all duration-200 ${
+                <label className={`relative flex items-center p-4 lg:flex-col lg:justify-center lg:p-3 border-2 rounded-xl cursor-pointer transition-all duration-200 ${
                   formData.accountType === 'host' ? 'border-primary bg-primary/5' : 'border-gray-200 hover:border-gray-300'
                 }`}>
                   <input
@@ -190,16 +190,16 @@ const Register = () => {
                     onChange={handleInputChange}
                     className="sr-only"
                   />
-                  <div className="flex items-center space-x-3">
+                  <div className="flex items-center space-x-3 lg:flex-col lg:space-x-0 lg:space-y-2 lg:text-center">
                     <Home className="w-6 h-6 text-secondary" />
                     <div>
                       <div className="font-semibold text-gray-900">Hôte</div>
-                      <div className="text-sm text-gray-600">Je loue mon bien</div>
+                      <div className="text-sm text-gray-600 lg:hidden">Je loue mon bien</div>
                     </div>
                   </div>
                 </label>
 
-                <label className={`relative flex items-center p-4 border-2 rounded-xl cursor-pointer transition-all duration-200 ${
+                <label className={`relative flex items-center p-4 lg:flex-col lg:justify-center lg:p-3 border-2 rounded-xl cursor-pointer transition-all duration-200 ${
                   formData.accountType === 'partner' ? 'border-primary bg-primary/5' : 'border-gray-200 hover:border-gray-300'
                 }`}>
                   <input
@@ -210,11 +210,11 @@ const Register = () => {
                     onChange={handleInputChange}
                     className="sr-only"
                   />
-                  <div className="flex items-center space-x-3">
+                  <div className="flex items-center space-x-3 lg:flex-col lg:space-x-0 lg:space-y-2 lg:text-center">
                     <Briefcase className="w-6 h-6 text-accent" />
                     <div>
                       <div className="font-semibold text-gray-900">Partenaire</div>
-                      <div className="text-sm text-gray-600">Agence, hôtel, transport...</div>
+                      <div className="text-sm text-gray-600 lg:hidden">Agence, hôtel, transport...</div>
                     </div>
                   </div>
                 </label>
@@ -289,7 +289,7 @@ const Register = () => {
                     required
                     value={formData.email}
                     onChange={handleInputChange}
-                    className="input pl-10"
+                    className="input !pl-10"
                     placeholder="votre@email.com"
                   />
                 </div>
@@ -305,7 +305,7 @@ const Register = () => {
                     required
                     value={formData.password}
                     onChange={handleInputChange}
-                    className="input pl-10 pr-10"
+                    className="input !pl-10 !pr-10"
                     placeholder="••••••••"
                   />
                   <button
@@ -328,7 +328,7 @@ const Register = () => {
                     required
                     value={formData.confirmPassword}
                     onChange={handleInputChange}
-                    className="input pl-10 pr-10"
+                    className="input !pl-10 !pr-10"
                     placeholder="••••••••"
                   />
                   <button

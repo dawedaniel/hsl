@@ -8,7 +8,6 @@ import {
   Star,
   Users,
   Shield,
-  Calendar,
   ChevronLeft,
   ChevronRight,
   Check,
@@ -643,27 +642,21 @@ const PropertyDetail = () => {
                     <div className="grid grid-cols-2 gap-4">
                       <div>
                         <label className="block text-sm font-medium text-gray-700 mb-2">Arrivée</label>
-                        <div className="relative">
-                          <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
-                          <input
-                            type="date"
-                            value={checkIn}
-                            onChange={(e) => setCheckIn(e.target.value)}
-                            className="input pl-10"
-                          />
-                        </div>
+                        <input
+                          type="date"
+                          value={checkIn}
+                          onChange={(e) => setCheckIn(e.target.value)}
+                          className="input !px-3"
+                        />
                       </div>
                       <div>
                         <label className="block text-sm font-medium text-gray-700 mb-2">Départ</label>
-                        <div className="relative">
-                          <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
-                          <input
-                            type="date"
-                            value={checkOut}
-                            onChange={(e) => setCheckOut(e.target.value)}
-                            className="input pl-10"
-                          />
-                        </div>
+                        <input
+                          type="date"
+                          value={checkOut}
+                          onChange={(e) => setCheckOut(e.target.value)}
+                          className="input !px-3"
+                        />
                       </div>
                     </div>
 
@@ -674,7 +667,7 @@ const PropertyDetail = () => {
                         <select
                           value={guests}
                           onChange={(e) => setGuests(parseInt(e.target.value, 10))}
-                          className="input pl-10"
+                          className="input !pl-10"
                         >
                           {[...Array(property.guests)].map((_, i) => (
                             <option key={i + 1} value={i + 1}>

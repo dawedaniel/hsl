@@ -75,7 +75,7 @@ const Login = () => {
                   required
                   value={formData.email}
                   onChange={handleInputChange}
-                  className="input pl-10"
+                  className="input !pl-10"
                   placeholder="votre@email.com"
                 />
               </div>
@@ -91,7 +91,7 @@ const Login = () => {
                   required
                   value={formData.password}
                   onChange={handleInputChange}
-                  className="input pl-10 pr-10"
+                  className="input !pl-10 !pr-10"
                   placeholder="••••••••"
                 />
                 <button
